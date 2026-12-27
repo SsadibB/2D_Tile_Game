@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://HollowBell/game.gd" id="1_game"]
+
+[node name="Game" type="Node2D" unique_id=1508075650]
+script = ExtResource("1_game")
