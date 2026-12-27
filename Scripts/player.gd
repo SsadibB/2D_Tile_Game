@@ -1,5 +1,5 @@
 extends CharacterBody2D
-## Kael: run, jump, dash, double jump, sword combo, Sunfire and Star Slam.
+## Sadib: run, jump, dash, sword moves, Sunfire, Star Slam and ultimates.
 ## The origin is at the feet.
 
 const Art := preload("res://Scripts/art.gd")
@@ -14,6 +14,17 @@ const SLAM_SPEED := 360.0
 
 var world: Node2D
 var powers := {}
+var skills := {}              # bought in the skill tree
+var ultimate := ""            # the equipped ultimate
+var charge := 0.0             # 0..100, filled by fighting
+var air_jumps := 0
+var air_dashes := 0
+var since_floor := 0.0
+var rose := false             # Rising Dawn is once per jump
+var rising := false
+var hold_time := 0.0
+var spin_left := 0.0
+var spin_hit := []
 var tier := 0                 # sword look and damage
 var facing := 1.0
 var frozen := false
@@ -113,10 +124,23 @@ func _physics_process(delta: float) -> void:
 	if dir != 0.0 and knock <= 0.0 and attack_left <= 0.0:
 		facing = dir
 	var floored := is_on_floor()
+	since_floor += delta
 	if floored:
 		coyote = 0.1
+		since_floor = 0.0
+		rose = false
 		air_dashed = false
 		air_jumped = false
+		air_jumps = 0
+		air_dashes = 0
+	charge = minf(100.0, charge + delta * 1.5)
+	if _tapped("ultimate") and ultimate != "":
+		if charge >= 100.0:
+			charge = 0.0
+			world.unleash(ultimate)
+		else:
+			world.toast.emit("Ultimate %d%% - strike foes to fill it" % int(charge))
+	_update_whirl(delta)
 	if _tapped("jump"):
 		buffer = 0.12
 
@@ -130,8 +154,10 @@ func _physics_process(delta: float) -> void:
 			_swing()
 	if _tapped("dash") and powers.has("dash") and dash_cool <= 0.0 and not air_dashed:
 		dash_left = DASH_TIME
-		dash_cool = 0.4
-		air_dashed = not floored
+		dash_cool = 0.4 if not skills.has("airdash") else 0.22
+		if not floored:
+			air_dashes += 1
+		air_dashed = air_dashes >= (2 if skills.has("airdash") else 1)
 		slamming = false
 		invulnerable = maxf(invulnerable, DASH_TIME)
 		world.sound.emit("dash")
@@ -150,20 +176,26 @@ func _physics_process(delta: float) -> void:
 	else:
 		if knock <= 0.0:
 			var grip := 4.0 if slippery and floored else 30.0
-			velocity.x = move_toward(velocity.x, dir * SPEED, SPEED * grip * delta)
+			var pace := SPEED * (1.18 if skills.has("swift") else 1.0)
+			velocity.x = move_toward(velocity.x, dir * pace, pace * grip * delta)
 		velocity.y = minf(velocity.y + GRAVITY * delta * (1.15 if velocity.y > 0 else 1.0), MAX_FALL)
 
 	if buffer > 0.0 and not slamming:
 		if coyote > 0.0:
 			_jump(JUMP)
 			coyote = 0.0
-		elif powers.has("wings") and not air_jumped:
+		elif air_jumps < int(powers.has("wings")) + int(skills.has("triple")):
+			air_jumps += 1
 			air_jumped = true
 			_jump(JUMP * 0.92)
 			world.fx.burst(position, Color("c0f4ff"), 10, 60.0)
-	if not _held("jump") and velocity.y < -100.0 and knock <= 0.0:
+	if not _held("jump") and velocity.y < -100.0 and knock <= 0.0 and not (rising and attack_left > 0.0):
 		velocity.y = -100.0
 
+	if skills.has("glide") and _held("jump") and velocity.y > 45.0 and not slamming:
+		velocity.y = 45.0
+		if int(clock * 20.0) % 3 == 0:
+			world.fx.burst(position + Vector2(0, -14), Color("c0f4ff"), 1, 20.0)
 	var fall := velocity.y
 	move_and_slide()
 	_push_crates(dir, delta)
@@ -205,10 +237,37 @@ func _swing() -> void:
 	combo_time = 0.45
 	swing_hit.clear()
 	world.sound.emit("swing")
+	rising = attack_up and skills.has("upper") and not rose and since_floor < 0.25
+	if rising:
+		rose = true
+		attack_left = 0.24
+		velocity.y = JUMP * 1.05
+		world.fx.burst(position, Color("feae34"), 16, 90.0)
+	elif combo == 2 and skills.has("wave") and not attack_up:
+		world.dawn_wave(position + Vector2(facing * 12, -10), facing)
+
+
+## Sun Whirl: hold the slash button, then let it go.
+func _update_whirl(delta: float) -> void:
+	if not skills.has("whirl") or not powers.has("sword"):
+		return
+	if _held("attack"):
+		hold_time += delta
+	else:
+		if hold_time >= 0.45:
+			spin_left = 0.34
+			spin_hit.clear()
+			world.sound.emit("swing")
+		hold_time = 0.0
+	if spin_left > 0.0:
+		spin_left -= delta
+		world.strike(Rect2(position + Vector2(-36, -34), Vector2(72, 44)), damage() + 1, facing, spin_hit)
 
 
 func attack_rect() -> Rect2:
 	var reach := 22.0 + tier * 3.0 + (6.0 if combo == 2 else 0.0)
+	if rising:
+		return Rect2(position + Vector2(-18, -30 - reach), Vector2(36, reach + 32))
 	if attack_up:
 		return Rect2(position + Vector2(-12, -16 - reach), Vector2(24, reach + 4))
 	var x := -4.0 if facing > 0 else -reach
@@ -216,22 +275,24 @@ func attack_rect() -> Rect2:
 
 
 func damage() -> int:
-	return 1 + tier + (1 if combo == 2 else 0)
+	return 1 + tier + (1 if combo == 2 else 0) + (1 if rising else 0) + (1 if skills.has("edge") else 0)
 
 
 func _update_attack(delta: float) -> void:
 	if attack_left > 0.0:
 		attack_left -= delta
+		if attack_left <= 0.0:
+			rising = false
 		world.strike(attack_rect(), damage(), facing, swing_hit)
 
 
 func _animate(dir: float, delta: float) -> void:
 	sprite.flip_h = facing < 0.0
-	sprite.visible = not (invulnerable > 0.0 and dash_left <= 0.0 and int(clock * 16.0) % 2 == 0)
+	sprite.visible = world.grace_left > 0.0 or not (invulnerable > 0.0 and dash_left <= 0.0 and int(clock * 16.0) % 2 == 0)
 	var anim := "idle"
 	if knock > 0.0:
 		anim = "hit"
-	elif dash_left > 0.0 or slamming or (air_jumped and velocity.y < 0.0):
+	elif dash_left > 0.0 or slamming or spin_left > 0.0 or (air_jumped and velocity.y < 0.0):
 		anim = "roll"
 	elif dir != 0.0:
 		anim = "run"
@@ -253,7 +314,16 @@ func _draw_blade() -> void:
 		return
 	var sword := Art.sword(tier)
 	var hand := Vector2(facing * 3, -8)
-	if slamming:
+	if hold_time >= 0.45 and skills.has("whirl"):
+		blade.draw_arc(Vector2(0, -8), 14.0 + sin(clock * 30.0) * 2.0, 0, TAU, 20, Color("fee761"), 1.0)
+	if spin_left > 0.0:
+		var turn := spin_left * 30.0
+		for i in 3:
+			var a := turn + i * TAU / 3.0
+			blade.draw_arc(Vector2(0, -8), 30.0, a, a + 1.6, 10, Color(color, 0.8), 4.0)
+			blade.draw_arc(Vector2(0, -8), 24.0, a + 0.3, a + 1.5, 8, Color.WHITE, 2.0)
+		_blade_at(sword, Vector2(0, -8), turn, 1.3)
+	elif slamming:
 		_blade_at(sword, hand, PI * 0.5, 1.2)
 		blade.draw_texture_rect(Art.glow(), Rect2(-14, -12, 28, 28), false, Color(color, 0.55))
 	elif attack_left > 0.0:
@@ -297,4 +367,7 @@ func reset_motion() -> void:
 	knock = 0.0
 	buffer = 0.0
 	coyote = 0.0
+	spin_left = 0.0
+	hold_time = 0.0
+	rising = false
 	trail.clear()

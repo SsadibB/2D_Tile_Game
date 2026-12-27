@@ -1,0 +1,366 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://Scripts/level/level_root.gd" id="1_1cq4g"]
+[ext_resource type="TileSet" path="res://Resources/level_tiles.tres" id="2_ocwms"]
+[ext_resource type="Script" path="res://Scripts/level/gate_marker.gd" id="3_pbphk"]
+[ext_resource type="Script" path="res://Scripts/level/thing_marker.gd" id="4_5royd"]
+
+[node name="Level01" type="Node2D" unique_id=1431135760]
+script = ExtResource("1_1cq4g")
+title = "Whispering Greenwood"
+goal = "Wake Dawnbrand and cross the forest."
+intro = PackedStringArray("|CHAPTER I\nTHE EMPTY PILLOW", "SADIB|Her blue ribbon was still in my hand when I woke. I don\'t remember falling asleep.", "SADIB|I don\'t remember anything after she asked me if I was happy.")
+
+[node name="Trees" type="TileMapLayer" parent="." unique_id=1819993029]
+modulate = Color(0.8, 0.85, 0.95, 1)
+tile_map_data = PackedByteArray("AAAHAAoAAAAAAAUAAAAHAAkAAAAAAAQAAAAHAAgAAAAAAAMAAAASAAoAAAAAAAUAAAASAAkAAAAAAAQAAAASAAgAAAAAAAMAAAAdAAoAAAAAAAUAAAAdAAkAAAAAAAQAAAAdAAgAAAAAAAMAAAAoAAoAAAAAAAUAAAAoAAkAAAAAAAQAAAAoAAgAAAAAAAMAAAAzAAoAAAAAAAUAAAAzAAkAAAAAAAQAAAAzAAgAAAAAAAMAAABCAAoAAAAAAAUAAABCAAkAAAAAAAQAAABCAAgAAAAAAAMAAABHAAoAAAAAAAUAAABHAAkAAAAAAAQAAABHAAgAAAAAAAMAAABQAAoAAAAAAAUAAABQAAkAAAAAAAQAAABQAAgAAAAAAAMAAABfAAoAAAAAAAUAAABfAAkAAAAAAAQAAABfAAgAAAAAAAMAAABqAAoAAAAAAAUAAABqAAkAAAAAAAQAAABqAAgAAAAAAAMAAABxAAoAAAAAAAUAAABxAAkAAAAAAAQAAABxAAgAAAAAAAMAAAB2AAoAAAAAAAUAAAB2AAkAAAAAAAQAAAB2AAgAAAAAAAMAAAA=")
+tile_set = ExtResource("2_ocwms")
+
+[node name="Decor" type="TileMapLayer" parent="." unique_id=1558162177]
+tile_map_data = PackedByteArray("AAAHAAoAAAABAAUAAAAKAAoAAAABAAYAAAAYAAoAAAABAAYAAAAaAAoAAAABAAMAAAAeAAoAAAABAAMAAAAfAAoAAAABAAMAAAAjAAoAAAABAAQAAAAwAAoAAAABAAUAAAAyAAoAAAABAAMAAAA0AAoAAAABAAMAAAA1AAoAAAABAAUAAAA3AAoAAAABAAYAAABDAAoAAAABAAMAAABEAAoAAAABAAYAAABGAAoAAAABAAQAAABOAAoAAAABAAYAAABQAAoAAAABAAYAAABSAAoAAAABAAMAAABUAAoAAAABAAYAAABZAAoAAAABAAMAAABaAAoAAAABAAQAAABgAAoAAAABAAUAAABrAAoAAAABAAUAAABuAAoAAAABAAMAAAB3AAoAAAABAAYAAACBAAoAAAABAAMAAAA=")
+tile_set = ExtResource("2_ocwms")
+
+[node name="Tiles" type="TileMapLayer" parent="." unique_id=1949772294]
+tile_map_data = PackedByteArray("AABnAAUAAQAAAAAAAABoAAUAAQAAAAAAAABpAAUAAQAAAAAAAAAeAAcAAQAAAAAAAAAfAAcAAQAAAAAAAAAgAAcAAQAAAAAAAABjAAcAAQAAAAAAAABkAAcAAQAAAAAAAABlAAcAAQAAAAAAAAB5AAcAAQAAAAAAAAB6AAcAAQAAAAAAAAAaAAkAAQAAAAAAAAAbAAkAAQAAAAAAAAAcAAkAAQAAAAAAAAAdAAkAAQAAAAAAAABCAAkAAQAAAAAAAABDAAkAAQAAAAAAAABEAAkAAQAAAAAAAABFAAkAAQAAAAAAAABfAAkAAQAAAAAAAABgAAkAAQAAAAAAAABhAAkAAQAAAAAAAAB4AAkAAQAAAAAAAAB5AAkAAQAAAAAAAAB6AAkAAQAAAAAAAAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAIAAsAAAAAAAAAAAAJAAsAAAAAAAAAAAAKAAsAAAAAAAAAAAALAAsAAAAAAAAAAAAMAAsAAAAAAAAAAAANAAsAAAAAAAAAAAAOAAsAAAAAAAAAAAAPAAsAAAAAAAAAAAAQAAsAAAAAAAAAAAARAAsAAAAAAAAAAAASAAsAAAAAAAAAAAATAAsAAAAAAAAAAAAUAAsAAAAAAAAAAAAVAAsAAAAAAAAAAAAWAAsAAAAAAAAAAAAXAAsAAAAAAAAAAAAYAAsAAAAAAAAAAAAZAAsAAAAAAAAAAAAaAAsAAAAAAAAAAAAbAAsAAAAAAAAAAAAcAAsAAAAAAAAAAAAdAAsAAAAAAAAAAAAeAAsAAAAAAAAAAAAfAAsAAAAAAAAAAAAgAAsAAAAAAAAAAAAhAAsAAAAAAAAAAAAiAAsAAAAAAAAAAAAjAAsAAAAAAAAAAAAkAAsAAQACAAAAAAAlAAsAAQACAAAAAAAmAAsAAQACAAAAAAAnAAsAAAAAAAAAAAAoAAsAAAAAAAAAAAApAAsAAAAAAAAAAAAqAAsAAAAAAAAAAAArAAsAAAAAAAAAAAAsAAsAAAAAAAAAAAAtAAsAAAAAAAAAAAAuAAsAAAAAAAAAAAAvAAsAAAAAAAAAAAAwAAsAAAAAAAAAAAAxAAsAAAAAAAAAAAAyAAsAAAAAAAAAAAAzAAsAAAAAAAAAAAA0AAsAAAAAAAAAAAA1AAsAAAAAAAAAAAA2AAsAAAAAAAAAAAA3AAsAAAAAAAAAAAA4AAsAAAAAAAAAAAA5AAsAAAAAAAAAAAA6AAsAAAAAAAAAAAA7AAsAAAAAAAAAAAA8AAsAAAAAAAAAAAA9AAsAAAAAAAAAAAA+AAsAAAAAAAAAAAA/AAsAAAAAAAAAAABAAAsAAAAAAAAAAABBAAsAAAAAAAAAAABCAAsAAAAAAAAAAABDAAsAAAAAAAAAAABEAAsAAAAAAAAAAABFAAsAAAAAAAAAAABGAAsAAAAAAAAAAABHAAsAAAAAAAAAAABIAAsAAAAAAAAAAABJAAsAAAAAAAAAAABKAAsAAAAAAAAAAABLAAsAAAAAAAAAAABMAAsAAAAAAAAAAABNAAsAAAAAAAAAAABOAAsAAAAAAAAAAABPAAsAAAAAAAAAAABQAAsAAAAAAAAAAABRAAsAAAAAAAAAAABSAAsAAAAAAAAAAABTAAsAAAAAAAAAAABUAAsAAAAAAAAAAABVAAsAAAAAAAAAAABWAAsAAAAAAAAAAABXAAsAAAAAAAAAAABYAAsAAAAAAAAAAABZAAsAAAAAAAAAAABaAAsAAAAAAAAAAABbAAsAAQACAAAAAABcAAsAAQACAAAAAABdAAsAAQACAAAAAABeAAsAAAAAAAAAAABfAAsAAAAAAAAAAABgAAsAAAAAAAAAAABhAAsAAAAAAAAAAABiAAsAAAAAAAAAAABjAAsAAAAAAAAAAABkAAsAAAAAAAAAAABlAAsAAAAAAAAAAABmAAsAAAAAAAAAAABnAAsAAAAAAAAAAABoAAsAAAAAAAAAAABpAAsAAAAAAAAAAABqAAsAAAAAAAAAAABrAAsAAAAAAAAAAABsAAsAAAAAAAAAAABtAAsAAAAAAAAAAABuAAsAAAAAAAAAAABvAAsAAAAAAAAAAABwAAsAAAAAAAAAAABxAAsAAAAAAAAAAAByAAsAAAAAAAAAAABzAAsAAAAAAAAAAAB0AAsAAAAAAAAAAAB1AAsAAAAAAAAAAAB2AAsAAAAAAAAAAAB3AAsAAAAAAAAAAAB4AAsAAAAAAAAAAAB5AAsAAAAAAAAAAAB6AAsAAAAAAAAAAAB7AAsAAAAAAAAAAAB8AAsAAAAAAAAAAAB9AAsAAAAAAAAAAAB+AAsAAAAAAAAAAAB/AAsAAAAAAAAAAACAAAsAAAAAAAAAAACBAAsAAAAAAAAAAACCAAsAAAAAAAAAAACDAAsAAAAAAAAAAAAAAAwAAAAAAAEAAAABAAwAAAAAAAEAAAACAAwAAAAAAAEAAAADAAwAAAAAAAEAAAAEAAwAAAAAAAEAAAAFAAwAAAAAAAEAAAAGAAwAAAAAAAEAAAAHAAwAAAAAAAEAAAAIAAwAAAAAAAEAAAAJAAwAAAAAAAEAAAAKAAwAAAAAAAEAAAALAAwAAAAAAAEAAAAMAAwAAAAAAAEAAAANAAwAAAAAAAEAAAAOAAwAAAAAAAEAAAAPAAwAAAAAAAEAAAAQAAwAAAAAAAEAAAARAAwAAAAAAAEAAAASAAwAAAAAAAEAAAATAAwAAAAAAAEAAAAUAAwAAAAAAAEAAAAVAAwAAAAAAAEAAAAWAAwAAAAAAAEAAAAXAAwAAAAAAAEAAAAYAAwAAAAAAAEAAAAZAAwAAAAAAAEAAAAaAAwAAAAAAAEAAAAbAAwAAAAAAAEAAAAcAAwAAAAAAAEAAAAdAAwAAAAAAAEAAAAeAAwAAAAAAAEAAAAfAAwAAAAAAAEAAAAgAAwAAAAAAAEAAAAhAAwAAAAAAAEAAAAiAAwAAAAAAAEAAAAjAAwAAAAAAAEAAAAkAAwAAQACAAAAAAAlAAwAAQACAAAAAAAmAAwAAQACAAAAAAAnAAwAAAAAAAEAAAAoAAwAAAAAAAEAAAApAAwAAAAAAAEAAAAqAAwAAAAAAAEAAAArAAwAAAAAAAEAAAAsAAwAAAAAAAEAAAAtAAwAAAAAAAEAAAAuAAwAAAAAAAEAAAAvAAwAAAAAAAEAAAAwAAwAAAAAAAEAAAAxAAwAAAAAAAEAAAAyAAwAAAAAAAEAAAAzAAwAAAAAAAEAAAA0AAwAAAAAAAEAAAA1AAwAAAAAAAEAAAA2AAwAAAAAAAEAAAA3AAwAAAAAAAEAAAA4AAwAAAAAAAEAAAA5AAwAAAAAAAEAAAA6AAwAAAAAAAEAAAA7AAwAAAAAAAEAAAA8AAwAAAAAAAEAAAA9AAwAAAAAAAEAAAA+AAwAAAAAAAEAAAA/AAwAAAAAAAEAAABAAAwAAAAAAAEAAABBAAwAAAAAAAEAAABCAAwAAAAAAAEAAABDAAwAAAAAAAEAAABEAAwAAAAAAAEAAABFAAwAAAAAAAEAAABGAAwAAAAAAAEAAABHAAwAAAAAAAEAAABIAAwAAAAAAAEAAABJAAwAAAAAAAEAAABKAAwAAAAAAAEAAABLAAwAAAAAAAEAAABMAAwAAAAAAAEAAABNAAwAAAAAAAEAAABOAAwAAAAAAAEAAABPAAwAAAAAAAEAAABQAAwAAAAAAAEAAABRAAwAAAAAAAEAAABSAAwAAAAAAAEAAABTAAwAAAAAAAEAAABUAAwAAAAAAAEAAABVAAwAAAAAAAEAAABWAAwAAAAAAAEAAABXAAwAAAAAAAEAAABYAAwAAAAAAAEAAABZAAwAAAAAAAEAAABaAAwAAAAAAAEAAABbAAwAAQACAAAAAABcAAwAAQACAAAAAABdAAwAAQACAAAAAABeAAwAAAAAAAEAAABfAAwAAAAAAAEAAABgAAwAAAAAAAEAAABhAAwAAAAAAAEAAABiAAwAAAAAAAEAAABjAAwAAAAAAAEAAABkAAwAAAAAAAEAAABlAAwAAAAAAAEAAABmAAwAAAAAAAEAAABnAAwAAAAAAAEAAABoAAwAAAAAAAEAAABpAAwAAAAAAAEAAABqAAwAAAAAAAEAAABrAAwAAAAAAAEAAABsAAwAAAAAAAEAAABtAAwAAAAAAAEAAABuAAwAAAAAAAEAAABvAAwAAAAAAAEAAABwAAwAAAAAAAEAAABxAAwAAAAAAAEAAAByAAwAAAAAAAEAAABzAAwAAAAAAAEAAAB0AAwAAAAAAAEAAAB1AAwAAAAAAAEAAAB2AAwAAAAAAAEAAAB3AAwAAAAAAAEAAAB4AAwAAAAAAAEAAAB5AAwAAAAAAAEAAAB6AAwAAAAAAAEAAAB7AAwAAAAAAAEAAAB8AAwAAAAAAAEAAAB9AAwAAAAAAAEAAAB+AAwAAAAAAAEAAAB/AAwAAAAAAAEAAACAAAwAAAAAAAEAAACBAAwAAAAAAAEAAACCAAwAAAAAAAEAAACDAAwAAAAAAAEAAAAAAA0AAAAAAAEAAAABAA0AAAAAAAEAAAACAA0AAAAAAAEAAAADAA0AAAAAAAEAAAAEAA0AAAAAAAEAAAAFAA0AAAAAAAEAAAAGAA0AAAAAAAEAAAAHAA0AAAAAAAEAAAAIAA0AAAAAAAEAAAAJAA0AAAAAAAEAAAAKAA0AAAAAAAEAAAALAA0AAAAAAAEAAAAMAA0AAAAAAAEAAAANAA0AAAAAAAEAAAAOAA0AAAAAAAEAAAAPAA0AAAAAAAEAAAAQAA0AAAAAAAEAAAARAA0AAAAAAAEAAAASAA0AAAAAAAEAAAATAA0AAAAAAAEAAAAUAA0AAAAAAAEAAAAVAA0AAAAAAAEAAAAWAA0AAAAAAAEAAAAXAA0AAAAAAAEAAAAYAA0AAAAAAAEAAAAZAA0AAAAAAAEAAAAaAA0AAAAAAAEAAAAbAA0AAAAAAAEAAAAcAA0AAAAAAAEAAAAdAA0AAAAAAAEAAAAeAA0AAAAAAAEAAAAfAA0AAAAAAAEAAAAgAA0AAAAAAAEAAAAhAA0AAAAAAAEAAAAiAA0AAAAAAAEAAAAjAA0AAAAAAAEAAAAkAA0AAQACAAAAAAAlAA0AAQACAAAAAAAmAA0AAQACAAAAAAAnAA0AAAAAAAEAAAAoAA0AAAAAAAEAAAApAA0AAAAAAAEAAAAqAA0AAAAAAAEAAAArAA0AAAAAAAEAAAAsAA0AAAAAAAEAAAAtAA0AAAAAAAEAAAAuAA0AAAAAAAEAAAAvAA0AAAAAAAEAAAAwAA0AAAAAAAEAAAAxAA0AAAAAAAEAAAAyAA0AAAAAAAEAAAAzAA0AAAAAAAEAAAA0AA0AAAAAAAEAAAA1AA0AAAAAAAEAAAA2AA0AAAAAAAEAAAA3AA0AAAAAAAEAAAA4AA0AAAAAAAEAAAA5AA0AAAAAAAEAAAA6AA0AAAAAAAEAAAA7AA0AAAAAAAEAAAA8AA0AAAAAAAEAAAA9AA0AAAAAAAEAAAA+AA0AAAAAAAEAAAA/AA0AAAAAAAEAAABAAA0AAAAAAAEAAABBAA0AAAAAAAEAAABCAA0AAAAAAAEAAABDAA0AAAAAAAEAAABEAA0AAAAAAAEAAABFAA0AAAAAAAEAAABGAA0AAAAAAAEAAABHAA0AAAAAAAEAAABIAA0AAAAAAAEAAABJAA0AAAAAAAEAAABKAA0AAAAAAAEAAABLAA0AAAAAAAEAAABMAA0AAAAAAAEAAABNAA0AAAAAAAEAAABOAA0AAAAAAAEAAABPAA0AAAAAAAEAAABQAA0AAAAAAAEAAABRAA0AAAAAAAEAAABSAA0AAAAAAAEAAABTAA0AAAAAAAEAAABUAA0AAAAAAAEAAABVAA0AAAAAAAEAAABWAA0AAAAAAAEAAABXAA0AAAAAAAEAAABYAA0AAAAAAAEAAABZAA0AAAAAAAEAAABaAA0AAAAAAAEAAABbAA0AAQACAAAAAABcAA0AAQACAAAAAABdAA0AAQACAAAAAABeAA0AAAAAAAEAAABfAA0AAAAAAAEAAABgAA0AAAAAAAEAAABhAA0AAAAAAAEAAABiAA0AAAAAAAEAAABjAA0AAAAAAAEAAABkAA0AAAAAAAEAAABlAA0AAAAAAAEAAABmAA0AAAAAAAEAAABnAA0AAAAAAAEAAABoAA0AAAAAAAEAAABpAA0AAAAAAAEAAABqAA0AAAAAAAEAAABrAA0AAAAAAAEAAABsAA0AAAAAAAEAAABtAA0AAAAAAAEAAABuAA0AAAAAAAEAAABvAA0AAAAAAAEAAABwAA0AAAAAAAEAAABxAA0AAAAAAAEAAAByAA0AAAAAAAEAAABzAA0AAAAAAAEAAAB0AA0AAAAAAAEAAAB1AA0AAAAAAAEAAAB2AA0AAAAAAAEAAAB3AA0AAAAAAAEAAAB4AA0AAAAAAAEAAAB5AA0AAAAAAAEAAAB6AA0AAAAAAAEAAAB7AA0AAAAAAAEAAAB8AA0AAAAAAAEAAAB9AA0AAAAAAAEAAAB+AA0AAAAAAAEAAAB/AA0AAAAAAAEAAACAAA0AAAAAAAEAAACBAA0AAAAAAAEAAACCAA0AAAAAAAEAAACDAA0AAAAAAAEAAAA=")
+tile_set = ExtResource("2_ocwms")
+
+[node name="Gates" type="Node2D" parent="." unique_id=1858417808]
+
+[node name="Gate_a" type="Node2D" parent="Gates" unique_id=1426664861]
+position = Vector2(896, 176)
+script = ExtResource("3_pbphk")
+hint = "Stand left of the crate and walk into it until it rests on the stone plate."
+answer = PackedInt32Array()
+order = PackedInt32Array()
+presses = PackedInt32Array()
+
+[node name="Gate_b" type="Node2D" parent="Gates" unique_id=1034655063]
+position = Vector2(1232, 176)
+script = ExtResource("3_pbphk")
+id = "b"
+type = "levers"
+hint = "Read the rhyme as the three levers from left to right: on, off, on."
+answer = PackedInt32Array(1, 0, 1)
+order = PackedInt32Array()
+presses = PackedInt32Array()
+
+[node name="Gate_c" type="Node2D" parent="Gates" unique_id=289032807]
+position = Vector2(1968, 176)
+script = ExtResource("3_pbphk")
+id = "c"
+type = "sequence"
+hint = "Strike with your sword in this order: green (leaf), red (flame), blue (rain)."
+answer = PackedInt32Array()
+order = PackedInt32Array(2, 1, 3)
+presses = PackedInt32Array()
+
+[node name="Things" type="Node2D" parent="." unique_id=1498044152]
+
+[node name="Npc1" type="Node2D" parent="Things" unique_id=2112497926]
+z_index = 1
+position = Vector2(104, 176)
+script = ExtResource("4_5royd")
+kind = "npc"
+lines = PackedStringArray("HERMIT|So someone finally came. The woodcutter who married the princess. The sword is ahead.", "HERMIT|The forest keeps three doors shut. It does not test your arm. It tests your head.", "HERMIT|Stuck? Press H for a hint. Made a mess? Press R to rewind.")
+
+[node name="Shrine1" type="Node2D" parent="Things" unique_id=1588376985]
+z_index = 1
+position = Vector2(216, 176)
+script = ExtResource("4_5royd")
+kind = "shrine"
+lines = PackedStringArray("SOL|...Mm. Morning already? No. Still dark.", "SADIB|The sword is talking.", "SOL|The sword is Sol, thank you. You want your wife back and I want my sun back.", "SOL|Swing me. Gently at first. Then not gently at all.")
+
+[node name="Sign1" type="Node2D" parent="Things" unique_id=1507121507]
+z_index = 1
+position = Vector2(56, 176)
+script = ExtResource("4_5royd")
+kind = "sign"
+text = "A/D move, SPACE jump, E read and use."
+lines = PackedStringArray()
+
+[node name="Coin1" type="Node2D" parent="Things" unique_id=2026326817]
+z_index = 1
+position = Vector2(280, 160)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin2" type="Node2D" parent="Things" unique_id=232964395]
+z_index = 1
+position = Vector2(296, 160)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin3" type="Node2D" parent="Things" unique_id=1393068290]
+z_index = 1
+position = Vector2(312, 160)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin4" type="Node2D" parent="Things" unique_id=1394073030]
+z_index = 1
+position = Vector2(328, 160)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Slime1" type="Node2D" parent="Things" unique_id=712578070]
+z_index = 1
+position = Vector2(376, 176)
+script = ExtResource("4_5royd")
+kind = "slime"
+lines = PackedStringArray()
+
+[node name="Coin5" type="Node2D" parent="Things" unique_id=712869014]
+z_index = 1
+position = Vector2(424, 144)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin6" type="Node2D" parent="Things" unique_id=1109274243]
+z_index = 1
+position = Vector2(440, 144)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin7" type="Node2D" parent="Things" unique_id=1429691368]
+z_index = 1
+position = Vector2(456, 144)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin8" type="Node2D" parent="Things" unique_id=110555789]
+z_index = 1
+position = Vector2(472, 144)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Shard1" type="Node2D" parent="Things" unique_id=954488428]
+z_index = 1
+position = Vector2(504, 112)
+script = ExtResource("4_5royd")
+kind = "shard"
+lines = PackedStringArray()
+
+[node name="Slime2" type="Node2D" parent="Things" unique_id=1959636466]
+z_index = 1
+position = Vector2(536, 176)
+script = ExtResource("4_5royd")
+kind = "slime"
+lines = PackedStringArray()
+
+[node name="Coin9" type="Node2D" parent="Things" unique_id=1204290908]
+z_index = 1
+position = Vector2(584, 144)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin10" type="Node2D" parent="Things" unique_id=1066344524]
+z_index = 1
+position = Vector2(600, 144)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin11" type="Node2D" parent="Things" unique_id=1116423587]
+z_index = 1
+position = Vector2(616, 144)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Checkpoint1" type="Node2D" parent="Things" unique_id=1998319123]
+z_index = 1
+position = Vector2(664, 176)
+script = ExtResource("4_5royd")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Sign2" type="Node2D" parent="Things" unique_id=630932908]
+z_index = 1
+position = Vector2(696, 176)
+script = ExtResource("4_5royd")
+kind = "sign"
+text = "THE FIRST DOOR
+A door stays open only while something heavy remembers to hold it."
+lines = PackedStringArray()
+
+[node name="Crate1" type="Node2D" parent="Things" unique_id=1456594023]
+z_index = 1
+position = Vector2(744, 176)
+script = ExtResource("4_5royd")
+kind = "crate"
+lines = PackedStringArray()
+
+[node name="Plate1" type="Node2D" parent="Things" unique_id=1586671172]
+z_index = 1
+position = Vector2(840, 176)
+script = ExtResource("4_5royd")
+kind = "plate"
+group = "a"
+lines = PackedStringArray()
+
+[node name="Checkpoint2" type="Node2D" parent="Things" unique_id=1787252534]
+z_index = 1
+position = Vector2(952, 176)
+script = ExtResource("4_5royd")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Sign3" type="Node2D" parent="Things" unique_id=1922400952]
+z_index = 1
+position = Vector2(984, 176)
+script = ExtResource("4_5royd")
+kind = "sign"
+text = "THE SECOND DOOR
+'By day the SUN wakes, the MOON sleeps,
+and the SUN wakes again.'"
+lines = PackedStringArray()
+
+[node name="Lever1" type="Node2D" parent="Things" unique_id=589741550]
+z_index = 1
+position = Vector2(1032, 176)
+script = ExtResource("4_5royd")
+kind = "lever"
+group = "b"
+lines = PackedStringArray()
+
+[node name="Lever2" type="Node2D" parent="Things" unique_id=280170515]
+z_index = 1
+position = Vector2(1096, 144)
+script = ExtResource("4_5royd")
+kind = "lever"
+group = "b"
+number = 1
+lines = PackedStringArray()
+
+[node name="Lever3" type="Node2D" parent="Things" unique_id=522996053]
+z_index = 1
+position = Vector2(1176, 176)
+script = ExtResource("4_5royd")
+kind = "lever"
+group = "b"
+number = 2
+lines = PackedStringArray()
+
+[node name="Checkpoint3" type="Node2D" parent="Things" unique_id=2001665679]
+z_index = 1
+position = Vector2(1288, 176)
+script = ExtResource("4_5royd")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Slime3" type="Node2D" parent="Things" unique_id=877349866]
+z_index = 1
+position = Vector2(1368, 176)
+script = ExtResource("4_5royd")
+kind = "slime"
+lines = PackedStringArray()
+
+[node name="Bat1" type="Node2D" parent="Things" unique_id=195589041]
+z_index = 1
+position = Vector2(1432, 128)
+script = ExtResource("4_5royd")
+kind = "bat"
+lines = PackedStringArray()
+
+[node name="Shard2" type="Node2D" parent="Things" unique_id=23128360]
+z_index = 1
+position = Vector2(1672, 80)
+script = ExtResource("4_5royd")
+kind = "shard"
+lines = PackedStringArray()
+
+[node name="Coin12" type="Node2D" parent="Things" unique_id=2025524314]
+z_index = 1
+position = Vector2(1592, 112)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin13" type="Node2D" parent="Things" unique_id=525639687]
+z_index = 1
+position = Vector2(1608, 112)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Coin14" type="Node2D" parent="Things" unique_id=750737458]
+z_index = 1
+position = Vector2(1624, 112)
+script = ExtResource("4_5royd")
+lines = PackedStringArray()
+
+[node name="Spitter1" type="Node2D" parent="Things" unique_id=1275407518]
+z_index = 1
+position = Vector2(1624, 176)
+script = ExtResource("4_5royd")
+kind = "spitter"
+lines = PackedStringArray()
+
+[node name="Chest1" type="Node2D" parent="Things" unique_id=500874442]
+z_index = 1
+position = Vector2(1544, 144)
+script = ExtResource("4_5royd")
+kind = "chest"
+lines = PackedStringArray()
+
+[node name="Fruit1" type="Node2D" parent="Things" unique_id=1002519115]
+z_index = 1
+position = Vector2(1688, 176)
+script = ExtResource("4_5royd")
+kind = "fruit"
+lines = PackedStringArray()
+
+[node name="Checkpoint4" type="Node2D" parent="Things" unique_id=1240000786]
+z_index = 1
+position = Vector2(1736, 176)
+script = ExtResource("4_5royd")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Sign4" type="Node2D" parent="Things" unique_id=1186085491]
+z_index = 1
+position = Vector2(1768, 176)
+script = ExtResource("4_5royd")
+kind = "sign"
+text = "THE THIRD DOOR
+'The leaf grew first. The flame came for it.
+The rain came last of all.'"
+lines = PackedStringArray()
+
+[node name="Crystal1" type="Node2D" parent="Things" unique_id=375177327]
+z_index = 1
+position = Vector2(1816, 176)
+script = ExtResource("4_5royd")
+kind = "crystal"
+group = "c"
+lines = PackedStringArray()
+
+[node name="Crystal2" type="Node2D" parent="Things" unique_id=116690382]
+z_index = 1
+position = Vector2(1864, 176)
+script = ExtResource("4_5royd")
+kind = "crystal"
+group = "c"
+number = 1
+crystal_colour = "e"
+lines = PackedStringArray()
+
+[node name="Crystal3" type="Node2D" parent="Things" unique_id=56174655]
+z_index = 1
+position = Vector2(1912, 176)
+script = ExtResource("4_5royd")
+kind = "crystal"
+group = "c"
+number = 2
+crystal_colour = "b"
+lines = PackedStringArray()
+
+[node name="Shard3" type="Node2D" parent="Things" unique_id=296234335]
+z_index = 1
+position = Vector2(1960, 112)
+script = ExtResource("4_5royd")
+kind = "shard"
+lines = PackedStringArray()
+
+[node name="Exit1" type="Node2D" parent="Things" unique_id=1260690735]
+z_index = 1
+position = Vector2(2056, 176)
+script = ExtResource("4_5royd")
+kind = "exit"
+lines = PackedStringArray()

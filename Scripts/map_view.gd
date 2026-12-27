@@ -1,5 +1,5 @@
 extends Node2D
-## The world map: ten floating realms joined by a road of light.
+## The world map: floating realms joined by a road of light, ten to a page.
 ## Drawn on a 384 wide page; the parent centres it on wider screens.
 
 const Art := preload("res://Scripts/art.gd")
@@ -8,7 +8,6 @@ const KNIGHT := preload("res://Sprites/sprites/knight.png")
 ## Out along the top row, back along the bottom one.
 const SPOTS := [Vector2(46, 108), Vector2(119, 100), Vector2(192, 108), Vector2(265, 100), Vector2(338, 108),
 	Vector2(338, 170), Vector2(265, 178), Vector2(192, 170), Vector2(119, 178), Vector2(46, 170)]
-const THEMES := ["green", "sand", "amber", "lava", "ice", "swamp", "dusk", "cave", "cloud", "keep"]
 ## [ground tile, fill tile, glow]
 const LOOK := {
 	"green": [Vector2i(0, 0), Vector2i(0, 1), "63c74d"], "sand": [Vector2i(2, 0), Vector2i(2, 1), "fee761"],
@@ -18,13 +17,53 @@ const LOOK := {
 	"cave": [Vector2i(1, 0), Vector2i(1, 1), "2ce8f5"], "cloud": [Vector2i(3, 0), Vector2i(2, 1), "ffffff"],
 }
 
+## The theme of every level, in order.
+var themes: Array = []
+var page := 0
 var unlocked := 0
 var selected := 0
 var clock := 0.0
 
+## Sadib's place on this page's road: 0 is the first island, 1.5 is halfway
+## between the second and third. A little below 0 is off the start of the road.
+var walker := 0.0
+var goal := 0.0
+var speed := 0.0
+var facing := 1.0
+
+signal arrived
+
+
+func walking() -> bool:
+	return speed > 0.0
+
+
+## Walk the road to a place, briskly: no trip takes much over a second.
+func walk_to(place: float) -> void:
+	goal = place
+	speed = maxf(2.6, absf(goal - walker) / 1.2)
+
+
+func road_point(place: float) -> Vector2:
+	var last := SPOTS.size() - 1
+	if place < 0.0:
+		return SPOTS[0] + Vector2(place * 60.0, 0)
+	var i := mini(floori(place), last - 1)
+	var t := clampf(place - i, 0.0, 1.0)
+	return SPOTS[i].lerp(SPOTS[i + 1], t) + Vector2(0, sin(t * PI) * -14.0)
+
 
 func _process(delta: float) -> void:
 	clock += delta
+	if speed > 0.0:
+		var before := road_point(walker)
+		walker = move_toward(walker, goal, speed * delta)
+		var step := road_point(walker).x - before.x
+		if absf(step) > 0.01:
+			facing = signf(step)
+		if is_equal_approx(walker, goal):
+			speed = 0.0
+			arrived.emit()
 	queue_redraw()
 
 
@@ -47,10 +86,10 @@ func _draw() -> void:
 			var y := 188.0 + layer * 10.0 + sin(i * 2.1 + layer) * 4.0
 			draw_circle(Vector2(x, y + 8), 19, color)
 
-	for i in SPOTS.size() - 1:
+	for i in _shown() - 1:
 		var a: Vector2 = SPOTS[i]
 		var b: Vector2 = SPOTS[i + 1]
-		var open := i + 1 <= unlocked
+		var open := page * SPOTS.size() + i + 1 <= unlocked
 		for s in 9:
 			var t := (s + 1) / 10.0
 			var at := a.lerp(b, t) + Vector2(0, sin(t * PI) * -14.0)
@@ -58,19 +97,41 @@ func _draw() -> void:
 			draw_rect(Rect2(at.floor() - Vector2(1, 1), Vector2(3, 3)), Color("181425"))
 			draw_rect(Rect2(at.floor(), Vector2(1, 1) if not lit else Vector2(2, 2)), Color("fee761") if open else Color("5a6988"))
 
-	for i in SPOTS.size():
+	for i in _shown():
 		_island(i)
+	_walker()
+
+
+func _walker() -> void:
+	var at := road_point(walker)
+	# Islands bob, so Sadib bobs with the one he stands on.
+	var near := roundi(walker)
+	if near >= 0 and absf(walker - near) < 0.5:
+		at.y += sin(clock * 1.2 + (page * SPOTS.size() + near) * 1.7) * 2.0 * (1.0 - absf(walker - near) * 2.0)
+	var frame := int(clock * (14.0 if walking() else 5.0))
+	var source := Rect2(frame % 8 * 32, 64 + (frame / 8 % 2) * 32, 32, 32) if walking() else Rect2(frame % 4 * 32, 0, 32, 32)
+	draw_set_transform(at.floor(), 0.0, Vector2(facing, 1))
+	draw_texture_rect_region(KNIGHT, Rect2(-16, -28, 32, 32), source)
+	draw_set_transform(Vector2.ZERO)
+	if walking() and int(clock * 12.0) % 2 == 0:
+		draw_rect(Rect2((at + Vector2(-facing * 8, -2)).floor(), Vector2(2, 2)), Color(1, 1, 1, 0.6))
+
+
+## Islands on the current page.
+func _shown() -> int:
+	return mini(SPOTS.size(), themes.size() - page * SPOTS.size())
 
 
 func _island(i: int) -> void:
-	var theme: String = THEMES[i]
+	var level := page * SPOTS.size() + i
+	var theme: String = themes[level]
 	var look: Array = LOOK[theme]
-	var open := i <= unlocked
+	var open := level <= unlocked
 	var at: Vector2 = (SPOTS[i] + Vector2(0, sin(clock * 1.2 + i * 1.7) * 2.0)).floor()
 	var tint := Color.WHITE if open else Color(0.32, 0.34, 0.48)
 	if open:
-		var r := 34.0 + (6.0 + sin(clock * 4.0) * 3.0 if i == selected else 0.0)
-		draw_texture_rect(Art.glow(), Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false, Color(Color(look[2]), 0.55 if i == selected else 0.28))
+		var r := 34.0 + (6.0 + sin(clock * 4.0) * 3.0 if level == selected else 0.0)
+		draw_texture_rect(Art.glow(), Rect2(at - Vector2(r, r), Vector2(r, r) * 2), false, Color(Color(look[2]), 0.55 if level == selected else 0.28))
 	for x in 3:
 		Art.tile(self, at + Vector2(-24 + x * 16, 0), look[0], tint)
 	Art.tile(self, at + Vector2(-16, 16), look[1], tint.darkened(0.2))
@@ -131,6 +192,3 @@ func _island(i: int) -> void:
 		draw_rect(Rect2(at + Vector2(-6, -3), Vector2(12, 9)), Color("181425"))
 		draw_rect(Rect2(at + Vector2(-5, -2), Vector2(10, 7)), Color("8b9bb4"))
 		draw_rect(Rect2(at + Vector2(-1, 0), Vector2(2, 3)), Color("181425"))
-	if i == selected:
-		var hop := floorf(absf(sin(clock * 3.0)) * 3.0)
-		draw_texture_rect_region(KNIGHT, Rect2(at + Vector2(-14, -28 - hop), Vector2(32, 32)), Rect2(int(clock * 5.0) % 4 * 32, 0, 32, 32))

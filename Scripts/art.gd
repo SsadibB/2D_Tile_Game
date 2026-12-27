@@ -1,3 +1,4 @@
+@tool
 extends RefCounted
 ## Hand-placed pixel art for everything the tile sheets do not provide.
 

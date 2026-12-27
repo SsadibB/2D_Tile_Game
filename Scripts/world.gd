@@ -58,6 +58,15 @@ var shards_found: Array = []
 var running := true
 var shake_amount := 0.0
 var hitstop := 0.0
+var effects: Node2D           # ultimates are drawn over everything
+var slashes: Array = []       # Dawn Wave crescents
+var swords: Array = []        # Blade Rain
+var rain_left := 0.0
+var rain_tick := 0.0
+var still_left := 0.0
+var grace_left := 0.0
+var nova_time := -1.0
+var nova_at := Vector2.ZERO
 var song: Array = []
 var song_time := 0.0
 var clock := 0.0
@@ -85,6 +94,12 @@ func setup(level: Dictionary, stats: Dictionary) -> void:
 	player.slippery = level.theme == "ice"
 	for power in stats.get("powers", []):
 		player.powers[power] = true
+	player.skills = stats.get("skills", {})
+	player.ultimate = stats.get("ultimate", "")
+	effects = Node2D.new()
+	effects.z_index = 7
+	effects.draw.connect(_draw_effects)
+	add_child(effects)
 	checkpoint = Vector2(2 * T + 8, 11 * T)
 	player.position = checkpoint
 	player.z_index = 4
@@ -164,7 +179,7 @@ func _build_items(stats: Dictionary) -> void:
 	var taken: Array = stats.get("shards", [])
 	var shard_no := 0
 	for item in data.items:
-		var at := Vector2(item.x * T + 8, (item.y + 1) * T)
+		var at: Vector2 = item.pos
 		match item.t:
 			"slime", "slime_p", "bat", "spitter", "husk", "wraith", "king_slime", "umbral":
 				var e := Enemy.new()
@@ -438,6 +453,7 @@ func strike(rect: Rect2, damage: int, dir: float, already: Array) -> void:
 			if e.hit(damage, dir):
 				hitstop = 0.05
 				shake(2.0)
+				player.charge = minf(100.0, player.charge + 9.0)
 				player.energy = minf(player.max_energy, player.energy + 8.0)
 	for p in props:
 		if not p in already and rect.intersects(p.rect()):
@@ -516,6 +532,7 @@ func enemy_died(e: Enemy) -> void:
 	fx.burst(center, Color("b55088"), 40 if e.boss() else 14, 120.0)
 	var value := 50 if e.boss() else 3
 	coins += value
+	player.charge = minf(100.0, player.charge + (50.0 if e.boss() else 12.0))
 	fx.say(center, "+%d" % value, Color("fee761"))
 	e.visible = false
 	if e.boss():
@@ -564,6 +581,10 @@ func _die() -> void:
 
 
 func _respawn() -> void:
+	slashes.clear()
+	swords.clear()
+	rain_left = 0.0
+	still_left = 0.0
 	player.position = checkpoint
 	player.reset_motion()
 	bullets.clear()
@@ -603,6 +624,119 @@ func solid_at(pos: Vector2) -> bool:
 	return false
 
 
+# ------------------------------------------------------------ skills
+
+func dawn_wave(at: Vector2, dir: float) -> void:
+	slashes.append({"p": at, "d": dir, "life": 0.55, "hit": []})
+
+
+## Foes close enough to be seen.
+func _targets() -> Array:
+	var p := player.position
+	return enemies.filter(func(e): return not e.dead and absf(e.position.x - p.x) < 230.0 and absf(e.position.y - p.y) < 170.0)
+
+
+func unleash(kind: String) -> void:
+	var at := player.position + Vector2(0, -34)
+	sound.emit("solve")
+	shake(6.0)
+	hitstop = 0.25
+	match kind:
+		"nova":
+			nova_time = 0.0
+			nova_at = player.position + Vector2(0, -8)
+			fx.say(at, "SOLAR NOVA!", Color("fee761"))
+			for e in _targets():
+				e.hit(5 + player.tier, signf(e.position.x - player.position.x), true)
+			bullets = bullets.filter(func(b): return not b.foe)
+			waves.clear()
+		"rain":
+			rain_left = 3.0
+			fx.say(at, "BLADE RAIN!", Color("2ce8f5"))
+		"still":
+			still_left = 5.0
+			fx.say(at, "STILL HOUR", Color("c0cbdc"))
+		"grace":
+			grace_left = 6.0
+			hearts = max_hearts
+			player.invulnerable = 6.0
+			fx.say(at, "SABRINA'S GRACE", Color("ff9bd8"))
+
+
+func _update_skills(delta: float) -> void:
+	grace_left -= delta
+	still_left -= delta
+	if nova_time >= 0.0:
+		nova_time += delta
+		if nova_time > 0.6:
+			nova_time = -1.0
+	for s in slashes:
+		s.life -= delta
+		s.p.x += s.d * 230.0 * delta
+		for e in enemies:
+			if not e.dead and not e in s.hit and Rect2(s.p - Vector2(8, 12), Vector2(16, 24)).intersects(e.body()):
+				s.hit.append(e)
+				e.hit(player.damage(), s.d)
+		if solid_at(s.p):
+			s.life = 0.0
+	slashes = slashes.filter(func(s): return s.life > 0.0)
+	if rain_left > 0.0:
+		rain_left -= delta
+		rain_tick -= delta
+		if rain_tick <= 0.0:
+			rain_tick = 0.12
+			var foes := _targets()
+			var x := player.position.x + randf_range(-170.0, 170.0)
+			var floor_y := 11.0 * T
+			var foe: Variant = null
+			if not foes.is_empty():
+				foe = foes[randi() % foes.size()]
+				x = foe.position.x + randf_range(-5.0, 5.0)
+				floor_y = foe.position.y
+			swords.append({"p": Vector2(x, floor_y - 150.0), "floor": floor_y, "foe": foe})
+	for s in swords:
+		s.p.y += 480.0 * delta
+		if s.p.y >= s.floor - 6.0:
+			if s.foe != null and is_instance_valid(s.foe) and not s.foe.dead:
+				s.foe.hit(2 + player.tier, 0.0)
+			fx.burst(Vector2(s.p.x, s.floor - 4.0), Color("2ce8f5"), 7, 70.0)
+			s.floor = -10000.0
+	swords = swords.filter(func(s): return s.floor > -9999.0)
+	effects.queue_redraw()
+
+
+func _draw_effects() -> void:
+	var view := get_viewport_rect().size
+	var centre := camera.get_screen_center_position() if camera else player.position
+	var screen := Rect2(centre - view * 0.5 - Vector2(8, 8), view + Vector2(16, 16))
+	if still_left > 0.0:
+		effects.draw_rect(screen, Color(0.25, 0.35, 0.8, 0.22 * minf(1.0, still_left)))
+		for i in 12:
+			var a := i * TAU / 12.0
+			effects.draw_line(player.position + Vector2(0, -8) + Vector2.from_angle(a) * 24.0, player.position + Vector2(0, -8) + Vector2.from_angle(a) * 28.0, Color(0.8, 0.9, 1.0, 0.8), 1.0)
+	for s in slashes:
+		var from: float = -1.2 if s.d > 0 else PI - 1.2
+		effects.draw_arc(s.p - Vector2(s.d * 8, 0), 13.0, from, from + 2.4, 12, Color("feae34", minf(1.0, s.life * 4.0)), 5.0)
+		effects.draw_arc(s.p - Vector2(s.d * 8, 0), 13.0, from + 0.2, from + 2.2, 12, Color(1, 1, 1, minf(1.0, s.life * 4.0)), 2.0)
+	for s in swords:
+		var at: Vector2 = s.p.floor()
+		effects.draw_rect(Rect2(at + Vector2(-1, -26), Vector2(3, 14)), Color("2ce8f5", 0.4))
+		effects.draw_rect(Rect2(at + Vector2(-1, -12), Vector2(3, 14)), Color("c0f4ff"))
+		effects.draw_rect(Rect2(at + Vector2(-4, -12), Vector2(9, 2)), Color("feae34"))
+		effects.draw_rect(Rect2(at + Vector2(0, 2), Vector2(1, 3)), Color.WHITE)
+	if nova_time >= 0.0:
+		var k := nova_time / 0.6
+		effects.draw_rect(screen, Color(1.0, 0.95, 0.7, 0.6 * (1.0 - k)))
+		effects.draw_arc(nova_at, k * 260.0, 0, TAU, 48, Color("fee761", 1.0 - k), 10.0)
+		effects.draw_arc(nova_at, k * 200.0, 0, TAU, 48, Color(1, 1, 1, 1.0 - k), 4.0)
+	if grace_left > 0.0:
+		var at := player.position + Vector2(0, -9)
+		effects.draw_texture_rect(Art.glow(), Rect2(at - Vector2(22, 22), Vector2(44, 44)), false, Color(1.0, 0.6, 0.85, 0.45))
+		for i in 6:
+			var p := at + Vector2.from_angle(clock * 3.0 + i * TAU / 6.0) * 17.0
+			effects.draw_rect(Rect2(p.floor(), Vector2(2, 2)), Color("ff9bd8"))
+
+
 # ------------------------------------------------------------ loop
 
 func _physics_process(delta: float) -> void:
@@ -610,12 +744,16 @@ func _physics_process(delta: float) -> void:
 	if not running:
 		return
 	var p := player.position
+	_update_skills(delta)
 	_update_puzzles(delta)
 	_update_props(p)
 	if not running:
 		return
 	for e in enemies:
 		if e.dead or absf(e.position.x - p.x) > 300.0:
+			continue
+		if still_left > 0.0:
+			e.flash -= delta
 			continue
 		e.update(delta, p)
 		var me := Rect2(p + Vector2(-4, -13), Vector2(8, 13))
@@ -667,7 +805,8 @@ func _update_props(p: Vector2) -> void:
 					checkpoint = q.position
 					hearts = max_hearts
 					sound.emit("power_up")
-					toast.emit("Checkpoint")
+					fx.burst(q.position + Vector2(0, -40), Color("fee761"), 30, 110.0)
+					toast.emit("Checkpoint saved - hearts restored")
 			"exit":
 				if near:
 					running = false
@@ -724,6 +863,8 @@ func _take(q: Node) -> void:
 func _update_bullets(delta: float) -> void:
 	var me := Rect2(player.position + Vector2(-4, -13), Vector2(8, 13))
 	for b in bullets:
+		if b.foe and still_left > 0.0:
+			continue
 		b.life -= delta
 		b.v.y += b.g * delta
 		b.p += b.v * delta
@@ -765,6 +906,8 @@ func _update_bullets(delta: float) -> void:
 			fx.burst(b.p, b.c, 8)
 	bullets = bullets.filter(func(b): return b.life > 0.0)
 	for w in waves:
+		if still_left > 0.0:
+			continue
 		w.life -= delta
 		w.p.x += w.d * 110.0 * delta
 		if solid_at(w.p + Vector2(0, -4)):
@@ -794,14 +937,16 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(data.title)
-	_draw_scenery(rng)
+	for d in data.decor:
+		Art.tile(self, Vector2(d[0]) * T, d[1], d[2])
 	var span := ceili(get_viewport_rect().size.x / T) + 4
-	var first := maxi(0, floori(camera.get_screen_center_position().x / T) - span / 2) if camera else 0
+	var first := maxi(0, floori(camera.get_screen_center_position().x / T) - int(span * 0.5)) if camera else 0
 	var last := mini(width, first + span)
 	for y in height:
 		for x in range(first, last):
 			_draw_cell(x, y)
 	_draw_gates()
+	_draw_ambience(rng)
 	for w in waves:
 		for i in 3:
 			var h := 10.0 - i * 3.0
@@ -810,31 +955,6 @@ func _draw() -> void:
 		draw_texture_rect(Art.glow(), Rect2(b.p - Vector2(9, 9), Vector2(18, 18)), false, Color(b.c, 0.7))
 		draw_rect(Rect2(b.p - Vector2(3, 3), Vector2(6, 6)), b.c)
 		draw_rect(Rect2(b.p - Vector2(1, 1), Vector2(3, 3)), Color.WHITE)
-
-
-func _draw_scenery(rng: RandomNumberGenerator) -> void:
-	var floor_y := 11 * T
-	var x := 1
-	while x < width - 1:
-		var solid: bool = data.rows[11][x] == "#" and data.rows[10][x] == "."
-		if solid and data.theme in ["green", "sand", "amber", "ice"] and rng.randf() < 0.35:
-			# Tall trees behind the path.
-			var col: int = {"green": 0, "sand": 3, "amber": 5, "ice": 6}[data.theme]
-			var dim := Color(0.8, 0.85, 0.95)
-			if col == 3:
-				for i in 3:
-					Art.tile(self, Vector2(x * T, floor_y - T * (i + 1)), Vector2i(3, 8 - i), dim)
-				draw_texture_rect_region(Art.TILES, Rect2(x * T - 8, floor_y - T * 4, 32, 16), Rect2(40, 80, 32, 16), dim)
-			else:
-				for i in 3:
-					Art.tile(self, Vector2(x * T, floor_y - T * (i + 1)), Vector2i(col, 5 - i), dim)
-			x += 3
-		x += 2
-	for i in range(1, width - 1):
-		if data.rows[11][i] == "#" and data.rows[10][i] == "." and rng.randf() < 0.22:
-			var deco: Array = theme[4]
-			Art.tile(self, Vector2(i * T, floor_y - T), deco[rng.randi() % deco.size()])
-	_draw_ambience(rng)
 
 
 ## Lantern posts, grass, flowers and small living things along the path.
@@ -882,7 +1002,8 @@ func _draw_cell(x: int, y: int) -> void:
 	match rows[y][x]:
 		"#":
 			var top := y > 0 and cell(Vector2i(x, y - 1)) != "#"
-			Art.tile(self, at, theme[0] if top else theme[1], Color.WHITE if top or y < 13 else Color(0.75, 0.75, 0.8))
+			var fallback: Vector2i = theme[0] if top else theme[1]
+			Art.tile(self, at, data.skins.get(Vector2i(x, y), fallback), Color.WHITE if top or y < 13 else Color(0.75, 0.75, 0.8))
 		"=":
 			Art.tile(self, at, Vector2i(9 + (0 if cell(Vector2i(x - 1, y)) != "=" else (2 if cell(Vector2i(x + 1, y)) != "=" else 1)), 1 if data.theme in ["sand", "ice", "keep", "dusk", "cloud"] else 0))
 		"^":

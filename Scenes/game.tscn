@@ -1,6 +1,9 @@
 [gd_scene format=3 uid="uid://cf8fv3od1mpi8"]
 
 [ext_resource type="Script" path="res://Scripts/game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://Levels/level_01.tscn" id="2_preview"]
 
 [node name="Game" type="Node2D" unique_id=1508075650]
 script = ExtResource("1_game")
+
+[node name="EditorPreview" parent="." instance=ExtResource("2_preview")]

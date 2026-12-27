@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 ## Collectibles, puzzle pieces and scenery you can use. Origin is bottom-centre.
 
@@ -18,6 +19,7 @@ var value := 0         # dial face
 var clock := 0.0
 var flash := 0.0
 var timer := 0.0
+var woke := false     # a checkpoint that has played its awakening
 
 
 func _ready() -> void:
@@ -39,8 +41,8 @@ func _glow(at: Vector2, radius: float, color: Color) -> void:
 	draw_texture_rect(Art.glow(), Rect2(at - Vector2(radius, radius), Vector2(radius, radius) * 2), false, color)
 
 
-func _img(name: String, at: Vector2) -> void:
-	var tex := Art.tex(name)
+func _img(art: String, at: Vector2) -> void:
+	var tex := Art.tex(art)
 	draw_texture(tex, (at - tex.get_size() * 0.5).floor())
 
 
@@ -95,13 +97,7 @@ func _draw() -> void:
 					_img("shard", Vector2(0, -26 + bob))
 					draw_arc(Vector2(0, -26 + bob), 8, clock * 3.0, clock * 3.0 + 4.0, 10, Color("2ce8f5"), 1.0)
 		"checkpoint":
-			Art.tile(self, Vector2(-8, -16), Vector2i(9, 3))
-			draw_rect(Rect2(-1, -26, 2, 16), Color("5a6988"))
-			var wave := floorf(sin(clock * 6.0))
-			var color := Color("2ce8f5") if on else Color("8b9bb4")
-			draw_rect(Rect2(1, -26 + wave, 9, 6), color)
-			if on:
-				_glow(Vector2(4, -23), 13, Color(0.2, 0.9, 1.0, 0.4))
+			_checkpoint()
 		"exit":
 			_glow(Vector2(0, -16), 26 + sin(clock * 2.0) * 3.0, Color(1.0, 0.85, 0.4, 0.55))
 			draw_rect(Rect2(-11, -30, 22, 30), Color("181425"))
@@ -149,8 +145,8 @@ func _draw() -> void:
 			Art.tile(self, Vector2(-8, -16), Vector2i(3, 0), Color(1.1, 1.0, 0.9))
 			draw_rect(Rect2(-6, -14, 12, 12), Color("181425"))
 			_symbol(Vector2(0, -8), value)
-			var name: String = ["SUN", "MOON", "STAR", "LEAF"][value]
-			draw_string(font, Vector2(-name.length() * 4, 10), name, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
+			var face: String = ["SUN", "MOON", "STAR", "LEAF"][value]
+			draw_string(font, Vector2(-face.length() * 4, 10), face, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
 		"torch":
 			draw_rect(Rect2(-2, -12, 4, 12), Color("733e39"))
 			draw_rect(Rect2(-5, -15, 10, 4), Color("181425"))
@@ -204,3 +200,76 @@ func _symbol(c: Vector2, which: int) -> void:
 		3:
 			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -5), c + Vector2(4, -1), c + Vector2(0, 4), c + Vector2(-4, -1)]), Color("63c74d"))
 			draw_line(c + Vector2(0, -3), c + Vector2(0, 5), Color("265c42"), 1.0)
+
+
+## A sun shrine: dull stone until you touch it, then banner, crystal and light.
+func _checkpoint() -> void:
+	if on and not woke:
+		woke = true
+		timer = clock
+	var age := clock - timer if woke else -1.0
+	var lift := clampf(age * 2.5, 0.0, 1.0) if woke else 0.0
+	var dark := Color("181425")
+	var gold := Color("feae34") if woke else Color("5a6988")
+	var light := Color("fee761") if woke else Color("8b9bb4")
+
+	if woke:
+		# A column of light and a soft halo.
+		var beat := 0.8 + 0.2 * sin(clock * 3.0)
+		for layer in [[11.0, 0.10], [7.0, 0.14], [3.0, 0.22]]:
+			draw_rect(Rect2(-layer[0], -96, layer[0] * 2.0, 90), Color(1.0, 0.85, 0.4, layer[1] * beat * lift))
+		_glow(Vector2(0, -38), 30, Color(1.0, 0.8, 0.3, 0.45 * beat))
+
+	# Stepped stone base.
+	for step in [[-13, -5, 26, 5], [-9, -9, 18, 4]]:
+		draw_rect(Rect2(step[0] - 1, step[1] - 1, step[2] + 2, step[3] + 1), dark)
+		draw_rect(Rect2(step[0], step[1], step[2], step[3]), Color("8b9bb4"))
+		draw_rect(Rect2(step[0], step[1], step[2], 1), Color("c0cbdc"))
+		draw_rect(Rect2(step[0], step[1] + step[3] - 1, step[2], 1), Color("5a6988"))
+	draw_rect(Rect2(-2, -8, 4, 3), Color("2ce8f5") if woke else dark)
+
+	# Pole and crossbar.
+	draw_rect(Rect2(-2, -34, 4, 25), dark)
+	draw_rect(Rect2(-1, -34, 2, 25), gold)
+	draw_rect(Rect2(-10, -32, 20, 4), dark)
+	draw_rect(Rect2(-9, -31, 18, 2), light)
+
+	# The banner unrolls when the shrine wakes.
+	var length := 9.0 + 11.0 * lift
+	var cloth := Color("c2392e") if woke else Color("3a4466")
+	for x in range(-8, 8):
+		var sway := roundf(sin(clock * 4.0 + x * 0.5) * (1.2 if woke else 0.4))
+		var tail := length - (3.0 - absf(x + 0.5) * 0.5 if absf(x + 0.5) < 6.0 else 0.0) + sway
+		draw_rect(Rect2(x, -29, 1, tail + 1.0), dark)
+		draw_rect(Rect2(x, -29, 1, tail), cloth.darkened(0.25) if x < -5 or x > 4 else cloth)
+		draw_rect(Rect2(x, -29 + tail - 2.0, 1, 1), gold)
+	var sun := Vector2(0, -29 + length * 0.42)
+	draw_circle(sun, 3.0, light)
+	if woke:
+		for i in 8:
+			var at := sun + Vector2.from_angle(i * TAU / 8.0 + clock) * 5.0
+			draw_rect(Rect2(at.floor(), Vector2(1, 1)), light)
+
+	# The crystal rests on the pole, then floats free.
+	var c := Vector2(0, -39 - lift * 7.0 + (floorf(sin(clock * 3.0) * 2.0) if woke else 0.0))
+	for layer in [[6.0, dark], [5.0, Color("2ce8f5") if woke else Color("5a6988")], [2.0, Color.WHITE if woke else Color("8b9bb4")]]:
+		var d: float = layer[0]
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -d - 2), c + Vector2(d, 0), c + Vector2(0, d + 2), c + Vector2(-d, 0)]), layer[1])
+
+	if not woke:
+		return
+	for i in 3:
+		var p := c + Vector2(cos(clock * 2.0 + i * TAU / 3.0) * 11.0, sin(clock * 2.0 + i * TAU / 3.0) * 4.0)
+		draw_rect(Rect2(p.floor(), Vector2(2, 2)), Color("fee761"))
+	for i in 5:
+		var rise := fposmod(clock * 16.0 + i * 13.0, 52.0)
+		draw_rect(Rect2(floorf(sin(i * 2.4 + clock) * 11.0), -8 - rise, 1, 2), Color(1.0, 0.95, 0.6, 1.0 - rise / 52.0))
+	# Waking: two rings of light and the words.
+	if age < 0.8:
+		draw_arc(c, age * 60.0, 0, TAU, 32, Color(1.0, 0.95, 0.6, 1.0 - age / 0.8), 3.0)
+		draw_arc(c, age * 38.0, 0, TAU, 32, Color(0.6, 1.0, 1.0, 1.0 - age / 0.8), 1.0)
+	if age < 2.0:
+		var at := Vector2(-20, -60 - minf(age, 0.5) * 12.0).floor()
+		var fade := clampf((2.0 - age) * 2.0, 0.0, 1.0)
+		draw_string_outline(font, at, "SAVED", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 4, Color(dark, fade))
+		draw_string(font, at, "SAVED", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(1.0, 0.9, 0.4, fade))

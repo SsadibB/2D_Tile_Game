@@ -1,3 +1,4 @@
+@tool
 extends CharacterBody2D
 ## A wooden crate that can be pushed and stood on. Origin is bottom-centre.
 
@@ -18,6 +19,8 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	velocity.x = 0.0
 	velocity.y = minf(velocity.y + 850.0 * delta, 280.0)
 	move_and_slide()

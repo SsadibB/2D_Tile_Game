@@ -1,0 +1,541 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://Scripts/level/level_root.gd" id="1_edvgk"]
+[ext_resource type="TileSet" path="res://Resources/level_tiles.tres" id="2_gr560"]
+[ext_resource type="Script" path="res://Scripts/level/gate_marker.gd" id="3_vwav1"]
+[ext_resource type="Script" path="res://Scripts/level/thing_marker.gd" id="4_nlnn5"]
+
+[node name="Level33" type="Node2D" unique_id=816789938]
+script = ExtResource("1_edvgk")
+title = "Weeping Fens"
+theme = "swamp"
+goal = "Find Liora's ribbon in the fens."
+intro = PackedStringArray("SABRINA\'S LETTER|\'Do not be angry. You would have done it for me without stopping to think.\'", "SADIB|She is right. That is why I cannot let her.")
+
+[node name="Trees" type="TileMapLayer" parent="." unique_id=2477479]
+modulate = Color(0.8, 0.85, 0.95, 1)
+tile_set = ExtResource("2_gr560")
+
+[node name="Decor" type="TileMapLayer" parent="." unique_id=179914342]
+tile_map_data = PackedByteArray("AAABAAoAAAABAAQAAAAEAAoAAAAHAAgAAAAFAAoAAAABAAYAAAAQAAoAAAABAAYAAAAWAAoAAAABAAQAAAAaAAoAAAABAAYAAAAgAAoAAAABAAQAAAApAAoAAAABAAQAAAAqAAoAAAABAAYAAAA7AAoAAAAHAAgAAAA9AAoAAAAHAAgAAABWAAoAAAABAAQAAABYAAoAAAAIAAgAAABcAAoAAAABAAQAAABhAAoAAAAHAAgAAABkAAoAAAAIAAgAAABtAAoAAAABAAYAAABuAAoAAAABAAQAAABvAAoAAAAHAAgAAAB3AAoAAAAIAAgAAAB5AAoAAAAHAAgAAAB7AAoAAAAHAAgAAACJAAoAAAAIAAgAAACKAAoAAAAIAAgAAACZAAoAAAABAAYAAACcAAoAAAABAAQAAACdAAoAAAAIAAgAAACeAAoAAAABAAYAAACjAAoAAAAIAAgAAACxAAoAAAABAAYAAACyAAoAAAABAAYAAACzAAoAAAABAAQAAAC0AAoAAAAIAAgAAAC/AAoAAAABAAQAAADDAAoAAAABAAYAAADFAAoAAAAIAAgAAADKAAoAAAABAAYAAADOAAoAAAAHAAgAAADaAAoAAAABAAQAAADdAAoAAAABAAQAAADeAAoAAAABAAYAAADfAAoAAAABAAQAAAA=")
+tile_set = ExtResource("2_gr560")
+
+[node name="Tiles" type="TileMapLayer" parent="." unique_id=366735353]
+tile_map_data = PackedByteArray("AAB/AAQAAQAEAAAAAACAAAQAAQAEAAAAAAB/AAUAAQAEAAAAAACAAAUAAQAEAAAAAAB/AAYAAQAEAAAAAACAAAYAAQAEAAAAAAAnAAcAAQAAAAAAAAAoAAcAAQAAAAAAAAApAAcAAQAAAAAAAAAqAAcAAQAAAAAAAAArAAcAAQAAAAAAAAB/AAcAAQAEAAAAAACAAAcAAQAEAAAAAACOAAcAAQAAAAAAAACPAAcAAQAAAAAAAACQAAcAAQAAAAAAAACRAAcAAQAAAAAAAACsAAcAAQAAAAAAAACtAAcAAQAAAAAAAACuAAcAAQAAAAAAAADSAAcAAQAAAAAAAADTAAcAAQAAAAAAAADUAAcAAQAAAAAAAAB/AAgAAQAEAAAAAACAAAgAAQAEAAAAAAAhAAkAAQAAAAAAAAAiAAkAAQAAAAAAAAAjAAkAAQAAAAAAAAAkAAkAAQAAAAAAAAAlAAkAAQAAAAAAAAB/AAkAAQAEAAAAAACAAAkAAQAEAAAAAACoAAkAAQAAAAAAAACpAAkAAQAAAAAAAACqAAkAAQAAAAAAAADOAAkAAQAAAAAAAADPAAkAAQAAAAAAAADQAAkAAQAAAAAAAAB/AAoAAQAEAAAAAACAAAoAAQAEAAAAAAAAAAsAAAAGAAAAAAABAAsAAAAGAAAAAAACAAsAAAAGAAAAAAADAAsAAAAGAAAAAAAEAAsAAAAGAAAAAAAFAAsAAAAGAAAAAAAGAAsAAAAGAAAAAAAHAAsAAAAGAAAAAAAIAAsAAAAGAAAAAAAJAAsAAAAGAAAAAAAKAAsAAAAGAAAAAAALAAsAAAAGAAAAAAAMAAsAAAAGAAAAAAANAAsAAAAGAAAAAAAOAAsAAAAGAAAAAAAPAAsAAAAGAAAAAAAQAAsAAAAGAAAAAAARAAsAAAAGAAAAAAASAAsAAAAGAAAAAAATAAsAAAAGAAAAAAAUAAsAAAAGAAAAAAAVAAsAAAAGAAAAAAAWAAsAAAAGAAAAAAAXAAsAAAAGAAAAAAAYAAsAAAAGAAAAAAAZAAsAAAAGAAAAAAAaAAsAAAAGAAAAAAAbAAsAAAAGAAAAAAAcAAsAAAAGAAAAAAAdAAsAAAAGAAAAAAAeAAsAAAAGAAAAAAAfAAsAAAAGAAAAAAAgAAsAAAAGAAAAAAAhAAsAAAAGAAAAAAAiAAsAAAAGAAAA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")
+tile_set = ExtResource("2_gr560")
+
+[node name="Gates" type="Node2D" parent="." unique_id=1316379543]
+
+[node name="Gate_a" type="Node2D" parent="Gates" unique_id=909746185]
+position = Vector2(848, 176)
+script = ExtResource("3_vwav1")
+type = "torches"
+hint = "Light them left to right, jumping so the fire flies level."
+answer = PackedInt32Array()
+order = PackedInt32Array()
+presses = PackedInt32Array()
+seconds = 12.0
+
+[node name="Gate_b" type="Node2D" parent="Gates" unique_id=266733392]
+position = Vector2(1872, 176)
+script = ExtResource("3_vwav1")
+id = "b"
+type = "sequence"
+hint = "Slam the pads numbered 3, 2, 1, 4."
+answer = PackedInt32Array()
+order = PackedInt32Array(3, 2, 1, 4)
+presses = PackedInt32Array()
+
+[node name="Gate_c" type="Node2D" parent="Gates" unique_id=1085106892]
+position = Vector2(2560, 176)
+script = ExtResource("3_vwav1")
+id = "c"
+type = "arena"
+hint = "Defeat every guard. Dash behind the shielded ones."
+answer = PackedInt32Array()
+order = PackedInt32Array()
+presses = PackedInt32Array()
+
+[node name="Gate_d" type="Node2D" parent="Gates" unique_id=824096077]
+position = Vector2(3168, 176)
+script = ExtResource("3_vwav1")
+id = "d"
+type = "dials"
+hint = "Dials from the left: SUN, MOON, SUN and LEAF."
+answer = PackedInt32Array(0, 1, 0, 3)
+order = PackedInt32Array()
+presses = PackedInt32Array()
+
+[node name="Things" type="Node2D" parent="." unique_id=1873177047]
+
+[node name="SlimeP1" type="Node2D" parent="Things" unique_id=613301877]
+z_index = 1
+position = Vector2(232, 176)
+script = ExtResource("4_nlnn5")
+kind = "slime_p"
+lines = PackedStringArray()
+
+[node name="Wraith1" type="Node2D" parent="Things" unique_id=426447713]
+z_index = 1
+position = Vector2(296, 112)
+script = ExtResource("4_nlnn5")
+kind = "wraith"
+lines = PackedStringArray()
+
+[node name="Coin1" type="Node2D" parent="Things" unique_id=1100881063]
+z_index = 1
+position = Vector2(200, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin2" type="Node2D" parent="Things" unique_id=1671871491]
+z_index = 1
+position = Vector2(216, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin3" type="Node2D" parent="Things" unique_id=468629220]
+z_index = 1
+position = Vector2(232, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin4" type="Node2D" parent="Things" unique_id=433263607]
+z_index = 1
+position = Vector2(248, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Spitter1" type="Node2D" parent="Things" unique_id=1240039722]
+z_index = 1
+position = Vector2(344, 176)
+script = ExtResource("4_nlnn5")
+kind = "spitter"
+lines = PackedStringArray()
+
+[node name="Checkpoint1" type="Node2D" parent="Things" unique_id=676531792]
+z_index = 1
+position = Vector2(392, 176)
+script = ExtResource("4_nlnn5")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Sign1" type="Node2D" parent="Things" unique_id=1977043898]
+z_index = 1
+position = Vector2(440, 176)
+script = ExtResource("4_nlnn5")
+kind = "sign"
+text = "THE BEACONS
+One flame fades. Four together never die."
+lines = PackedStringArray()
+
+[node name="Torch1" type="Node2D" parent="Things" unique_id=167776885]
+z_index = 1
+position = Vector2(488, 176)
+script = ExtResource("4_nlnn5")
+kind = "torch"
+group = "a"
+lines = PackedStringArray()
+
+[node name="Torch2" type="Node2D" parent="Things" unique_id=669491750]
+z_index = 1
+position = Vector2(584, 144)
+script = ExtResource("4_nlnn5")
+kind = "torch"
+group = "a"
+number = 1
+lines = PackedStringArray()
+
+[node name="Torch3" type="Node2D" parent="Things" unique_id=631715920]
+z_index = 1
+position = Vector2(680, 112)
+script = ExtResource("4_nlnn5")
+kind = "torch"
+group = "a"
+number = 2
+lines = PackedStringArray()
+
+[node name="Torch4" type="Node2D" parent="Things" unique_id=1916117310]
+z_index = 1
+position = Vector2(776, 176)
+script = ExtResource("4_nlnn5")
+kind = "torch"
+group = "a"
+number = 3
+lines = PackedStringArray()
+
+[node name="Checkpoint2" type="Node2D" parent="Things" unique_id=1322950573]
+z_index = 1
+position = Vector2(904, 176)
+script = ExtResource("4_nlnn5")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Coin5" type="Node2D" parent="Things" unique_id=1058529657]
+z_index = 1
+position = Vector2(1000, 128)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin6" type="Node2D" parent="Things" unique_id=1966581946]
+z_index = 1
+position = Vector2(1016, 128)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin7" type="Node2D" parent="Things" unique_id=1230416989]
+z_index = 1
+position = Vector2(1032, 128)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin8" type="Node2D" parent="Things" unique_id=942242443]
+z_index = 1
+position = Vector2(1048, 128)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Husk1" type="Node2D" parent="Things" unique_id=35422539]
+z_index = 1
+position = Vector2(1128, 176)
+script = ExtResource("4_nlnn5")
+kind = "husk"
+lines = PackedStringArray()
+
+[node name="Checkpoint3" type="Node2D" parent="Things" unique_id=488800631]
+z_index = 1
+position = Vector2(1160, 176)
+script = ExtResource("4_nlnn5")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Sign2" type="Node2D" parent="Things" unique_id=395364792]
+z_index = 1
+position = Vector2(1208, 176)
+script = ExtResource("4_nlnn5")
+kind = "sign"
+text = "Cracks show where the floor is hollow."
+lines = PackedStringArray()
+
+[node name="Chest1" type="Node2D" parent="Things" unique_id=576902689]
+z_index = 1
+position = Vector2(1368, 208)
+script = ExtResource("4_nlnn5")
+kind = "chest"
+lines = PackedStringArray()
+
+[node name="Coin9" type="Node2D" parent="Things" unique_id=1288455290]
+z_index = 1
+position = Vector2(1272, 208)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin10" type="Node2D" parent="Things" unique_id=239576343]
+z_index = 1
+position = Vector2(1288, 208)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin11" type="Node2D" parent="Things" unique_id=1335528080]
+z_index = 1
+position = Vector2(1304, 208)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin12" type="Node2D" parent="Things" unique_id=1523830289]
+z_index = 1
+position = Vector2(1320, 208)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin13" type="Node2D" parent="Things" unique_id=1587414230]
+z_index = 1
+position = Vector2(1336, 208)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Shard1" type="Node2D" parent="Things" unique_id=810415023]
+z_index = 1
+position = Vector2(1256, 208)
+script = ExtResource("4_nlnn5")
+kind = "shard"
+lines = PackedStringArray()
+
+[node name="Checkpoint4" type="Node2D" parent="Things" unique_id=2022422796]
+z_index = 1
+position = Vector2(1448, 176)
+script = ExtResource("4_nlnn5")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Sign3" type="Node2D" parent="Things" unique_id=523420590]
+z_index = 1
+position = Vector2(1496, 176)
+script = ExtResource("4_nlnn5")
+kind = "sign"
+text = "THE FALLEN STARS
+'The Third, Then The Second, Then The First, Then The Fourth.' Only a falling star wakes them."
+lines = PackedStringArray()
+
+[node name="Pad1" type="Node2D" parent="Things" unique_id=91075481]
+z_index = 1
+position = Vector2(1560, 176)
+script = ExtResource("4_nlnn5")
+kind = "pad"
+group = "b"
+lines = PackedStringArray()
+
+[node name="Pad2" type="Node2D" parent="Things" unique_id=773634468]
+z_index = 1
+position = Vector2(1640, 176)
+script = ExtResource("4_nlnn5")
+kind = "pad"
+group = "b"
+number = 1
+lines = PackedStringArray()
+
+[node name="Pad3" type="Node2D" parent="Things" unique_id=374049391]
+z_index = 1
+position = Vector2(1720, 176)
+script = ExtResource("4_nlnn5")
+kind = "pad"
+group = "b"
+number = 2
+lines = PackedStringArray()
+
+[node name="Pad4" type="Node2D" parent="Things" unique_id=1562912047]
+z_index = 1
+position = Vector2(1800, 176)
+script = ExtResource("4_nlnn5")
+kind = "pad"
+group = "b"
+number = 3
+lines = PackedStringArray()
+
+[node name="Checkpoint5" type="Node2D" parent="Things" unique_id=970866209]
+z_index = 1
+position = Vector2(1928, 176)
+script = ExtResource("4_nlnn5")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Sign4" type="Node2D" parent="Things" unique_id=826135958]
+z_index = 1
+position = Vector2(1976, 176)
+script = ExtResource("4_nlnn5")
+kind = "sign"
+text = "Thorns fear only fire. Press L."
+lines = PackedStringArray()
+
+[node name="Wraith2" type="Node2D" parent="Things" unique_id=87574784]
+z_index = 1
+position = Vector2(2120, 112)
+script = ExtResource("4_nlnn5")
+kind = "wraith"
+lines = PackedStringArray()
+
+[node name="Checkpoint6" type="Node2D" parent="Things" unique_id=1772766435]
+z_index = 1
+position = Vector2(2152, 176)
+script = ExtResource("4_nlnn5")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Sign5" type="Node2D" parent="Things" unique_id=1659607395]
+z_index = 1
+position = Vector2(2200, 176)
+script = ExtResource("4_nlnn5")
+kind = "sign"
+text = "THE WARD
+The door opens when no guard stands."
+lines = PackedStringArray()
+
+[node name="SlimeP2" type="Node2D" parent="Things" unique_id=1604618124]
+z_index = 1
+position = Vector2(2312, 176)
+script = ExtResource("4_nlnn5")
+kind = "slime_p"
+group = "c"
+lines = PackedStringArray()
+
+[node name="Wraith3" type="Node2D" parent="Things" unique_id=278189371]
+z_index = 1
+position = Vector2(2360, 112)
+script = ExtResource("4_nlnn5")
+kind = "wraith"
+group = "c"
+lines = PackedStringArray()
+
+[node name="Spitter2" type="Node2D" parent="Things" unique_id=553913748]
+z_index = 1
+position = Vector2(2408, 176)
+script = ExtResource("4_nlnn5")
+kind = "spitter"
+group = "c"
+lines = PackedStringArray()
+
+[node name="Husk2" type="Node2D" parent="Things" unique_id=1236073535]
+z_index = 1
+position = Vector2(2456, 176)
+script = ExtResource("4_nlnn5")
+kind = "husk"
+group = "c"
+lines = PackedStringArray()
+
+[node name="Husk3" type="Node2D" parent="Things" unique_id=1412309117]
+z_index = 1
+position = Vector2(2504, 176)
+script = ExtResource("4_nlnn5")
+kind = "husk"
+group = "c"
+lines = PackedStringArray()
+
+[node name="Fruit1" type="Node2D" parent="Things" unique_id=729743340]
+z_index = 1
+position = Vector2(2296, 112)
+script = ExtResource("4_nlnn5")
+kind = "fruit"
+lines = PackedStringArray()
+
+[node name="Checkpoint7" type="Node2D" parent="Things" unique_id=349048826]
+z_index = 1
+position = Vector2(2616, 176)
+script = ExtResource("4_nlnn5")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Shard2" type="Node2D" parent="Things" unique_id=1965540236]
+z_index = 1
+position = Vector2(2776, 112)
+script = ExtResource("4_nlnn5")
+kind = "shard"
+lines = PackedStringArray()
+
+[node name="Coin14" type="Node2D" parent="Things" unique_id=993043442]
+z_index = 1
+position = Vector2(2696, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin15" type="Node2D" parent="Things" unique_id=1280136708]
+z_index = 1
+position = Vector2(2712, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin16" type="Node2D" parent="Things" unique_id=637444689]
+z_index = 1
+position = Vector2(2728, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Husk4" type="Node2D" parent="Things" unique_id=1404130119]
+z_index = 1
+position = Vector2(2824, 176)
+script = ExtResource("4_nlnn5")
+kind = "husk"
+lines = PackedStringArray()
+
+[node name="Checkpoint8" type="Node2D" parent="Things" unique_id=2140583740]
+z_index = 1
+position = Vector2(2872, 176)
+script = ExtResource("4_nlnn5")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Sign6" type="Node2D" parent="Things" unique_id=1392681036]
+z_index = 1
+position = Vector2(2920, 176)
+script = ExtResource("4_nlnn5")
+kind = "sign"
+text = "THE FACES
+'In order: what wakes the day, then what rules the night, then what wakes the day, then what falls in autumn.'"
+lines = PackedStringArray()
+
+[node name="Dial1" type="Node2D" parent="Things" unique_id=439150545]
+z_index = 1
+position = Vector2(2968, 176)
+script = ExtResource("4_nlnn5")
+kind = "dial"
+group = "d"
+lines = PackedStringArray()
+
+[node name="Dial2" type="Node2D" parent="Things" unique_id=514910633]
+z_index = 1
+position = Vector2(3016, 176)
+script = ExtResource("4_nlnn5")
+kind = "dial"
+group = "d"
+number = 1
+lines = PackedStringArray()
+
+[node name="Dial3" type="Node2D" parent="Things" unique_id=1320950148]
+z_index = 1
+position = Vector2(3064, 176)
+script = ExtResource("4_nlnn5")
+kind = "dial"
+group = "d"
+number = 2
+lines = PackedStringArray()
+
+[node name="Dial4" type="Node2D" parent="Things" unique_id=1979050418]
+z_index = 1
+position = Vector2(3112, 176)
+script = ExtResource("4_nlnn5")
+kind = "dial"
+group = "d"
+number = 3
+lines = PackedStringArray()
+
+[node name="Checkpoint9" type="Node2D" parent="Things" unique_id=1233289378]
+z_index = 1
+position = Vector2(3224, 176)
+script = ExtResource("4_nlnn5")
+kind = "checkpoint"
+lines = PackedStringArray()
+
+[node name="Shard3" type="Node2D" parent="Things" unique_id=227822145]
+z_index = 1
+position = Vector2(3384, 112)
+script = ExtResource("4_nlnn5")
+kind = "shard"
+lines = PackedStringArray()
+
+[node name="Coin17" type="Node2D" parent="Things" unique_id=1101981655]
+z_index = 1
+position = Vector2(3304, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin18" type="Node2D" parent="Things" unique_id=175066278]
+z_index = 1
+position = Vector2(3320, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Coin19" type="Node2D" parent="Things" unique_id=550418220]
+z_index = 1
+position = Vector2(3336, 144)
+script = ExtResource("4_nlnn5")
+lines = PackedStringArray()
+
+[node name="Spitter3" type="Node2D" parent="Things" unique_id=889199384]
+z_index = 1
+position = Vector2(3432, 176)
+script = ExtResource("4_nlnn5")
+kind = "spitter"
+lines = PackedStringArray()
+
+[node name="Fruit2" type="Node2D" parent="Things" unique_id=1696746242]
+z_index = 1
+position = Vector2(3496, 176)
+script = ExtResource("4_nlnn5")
+kind = "fruit"
+lines = PackedStringArray()
+
+[node name="Exit1" type="Node2D" parent="Things" unique_id=162170129]
+z_index = 1
+position = Vector2(3560, 176)
+script = ExtResource("4_nlnn5")
+kind = "exit"
+lines = PackedStringArray()

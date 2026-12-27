@@ -1,9 +1,9 @@
+@tool
 extends Node2D
 ## The main menu painting: sunrise over a mountain castle and its lake, the
 ## hero on a cliff with Dawnbrand raised, and the game's logo.
 
 const Art := preload("res://Scripts/art.gd")
-const KNIGHT := preload("res://Sprites/sprites/knight.png")
 
 const LETTERS := {
 	"D": ["11110.", "110011", "110011", "110011", "110011", "110011", "110011", "11110."],
@@ -30,13 +30,13 @@ func _glow(c: Vector2, r: float, color: Color) -> void:
 
 
 func _draw() -> void:
-	var w := get_viewport_rect().size.x
+	var w := 384.0 if Engine.is_editor_hint() else get_viewport_rect().size.x
 	var mid := floorf(w * 0.5) - 14.0
 	_sky(w, mid)
 	_mountains(w, mid)
 	_castle(mid + 14.0)
 	_lake(w, mid)
-	_cliff()
+	_motes()
 	_petals(w)
 	if show_logo:
 		_logo(floorf(w * 0.5))
@@ -135,32 +135,16 @@ func _lake(w: float, mid: float) -> void:
 		draw_rect(Rect2(floorf(x), y, rng.randi_range(4, 10), 1), Color(1.0, 0.7, 0.8, 0.22))
 
 
-func _cliff() -> void:
-	# A grassy ledge built from the game's own tiles.
-	for i in 7:
-		Art.tile(self, Vector2(i * 16 - 4, 174), Vector2i(0, 0))
-		for d in range(1, 3):
-			if i < 7 - d:
-				Art.tile(self, Vector2(i * 16 - 4, 174 + d * 16), Vector2i(0, 1), Color(1, 1, 1).darkened(0.2 * d))
-	for i in 3:
-		Art.tile(self, Vector2(2, 158 - i * 16), Vector2i(0, 5 - i))
-	Art.tile(self, Vector2(22, 158), Vector2i(1, 6))
-	Art.tile(self, Vector2(88, 158), Vector2i(7, 6))
-	var hero := Vector2(36, 126)
-	var pulse := 0.5 + 0.5 * sin(clock * 2.0)
-	var tip := hero + Vector2(59, -4)
-	_glow(tip + Vector2(-6, 14), 34.0 + pulse * 6.0, Color(1.0, 0.85, 0.35, 0.55))
-	draw_texture_rect_region(KNIGHT, Rect2(hero, Vector2(64, 64)), Rect2(int(clock * 5.0) % 4 * 32, 0, 32, 32))
-	draw_set_transform(hero + Vector2(47, 33), -PI * 0.5 + 0.3, Vector2(2.2, 2.2))
-	draw_texture(Art.sword(1), Vector2(-3, -3.5))
-	draw_set_transform(Vector2.ZERO)
-	var r := 2.0 + pulse * 7.0
-	draw_rect(Rect2(tip.x - r, tip.y, r * 2 + 1, 1), Color.WHITE)
-	draw_rect(Rect2(tip.x, tip.y - r, 1, r * 2 + 1), Color.WHITE)
+## Motes of light rising from the raised sword.
+func _motes() -> void:
+	var sword := get_node_or_null("Sword") as Node2D
+	if sword == null:
+		return
+	var tip := sword.position + Vector2(8, -28)
 	for i in 16:
 		var y := fposmod(clock * (12.0 + i) + i * 19.0, 70.0)
 		var x := tip.x - 6.0 + sin(clock * 2.0 + i) * (4.0 + i)
-		draw_rect(Rect2(floorf(x), floorf(160.0 - y), 1, 1), Color(1.0, 0.92, 0.45, 1.0 - y / 70.0))
+		draw_rect(Rect2(floorf(x), floorf(tip.y + 40.0 - y), 1, 1), Color(1.0, 0.92, 0.45, 1.0 - y / 70.0))
 
 
 func _petals(w: float) -> void:
@@ -173,14 +157,14 @@ func _petals(w: float) -> void:
 
 func _logo(cx: float) -> void:
 	var word := "DAWNBRAND"
-	var scale := 4.0
-	var left := cx - floorf(word.length() * 7 * scale / 2.0) + 2.0
+	var unit := 4.0
+	var left := cx - floorf(word.length() * 7 * unit / 2.0) + 2.0
 	var top := 13.0 + floorf(sin(clock * 1.6) * 2.0)
 	_glow(Vector2(cx, top + 18), 90.0, Color(1.0, 0.6, 0.3, 0.28))
 	# The blade that underlines the name.
 	var blade_y := top + 39.0
 	var from := left - 12.0
-	var to := left + word.length() * 7 * scale + 6.0
+	var to := left + word.length() * 7 * unit + 6.0
 	draw_rect(Rect2(from + 22, blade_y - 1, to - from - 30, 5), Color("181425"))
 	draw_rect(Rect2(from + 22, blade_y, to - from - 30, 1), Color.WHITE)
 	draw_rect(Rect2(from + 22, blade_y + 1, to - from - 30, 2), Color("c0cbdc"))
@@ -201,13 +185,13 @@ func _logo(cx: float) -> void:
 				for x in 6:
 					if glyph[y][x] != "1":
 						continue
-					var at := Vector2(left + (n * 7 + x) * scale, top + y * scale)
+					var at := Vector2(left + (n * 7 + x) * unit, top + y * unit)
 					if pass_no == 0:
-						draw_rect(Rect2(at + Vector2(-2, -2), Vector2(scale + 4, scale + 7)), Color("181425"))
+						draw_rect(Rect2(at + Vector2(-2, -2), Vector2(unit + 4, unit + 7)), Color("181425"))
 					elif pass_no == 1:
-						draw_rect(Rect2(at + Vector2(0, 3), Vector2(scale, scale)), Color("8a2c30"))
+						draw_rect(Rect2(at + Vector2(0, 3), Vector2(unit, unit)), Color("8a2c30"))
 					else:
 						var color: Color = gold[y]
 						if absf((at.x - left) - shine + y * 3.0) < 6.0:
 							color = Color.WHITE
-						draw_rect(Rect2(at, Vector2(scale, scale)), color)
+						draw_rect(Rect2(at, Vector2(unit, unit)), color)

@@ -4,11 +4,11 @@ extends Control
 
 var font: Font = preload("res://Sprites/fonts/PixelOperator8.ttf")
 var world: Node2D
-var fingers := {}    # finger index -> button name
+var fingers := {}    # finger index -> button key_name
 var counts := {}     # action -> number of fingers holding it
 
 
-## name -> [centre, radius, actions]. Positions follow the screen width.
+## key_name -> [centre, radius, actions]. Positions follow the screen width.
 func layout() -> Dictionary:
 	var w := size.x
 	var out := {
@@ -31,6 +31,8 @@ func layout() -> Dictionary:
 		out["fire"] = [Vector2(w - 66, 146), 16.0, ["fire"]]
 	if powers.has("slam"):
 		out["slam"] = [Vector2(w - 119, 196), 15.0, ["down", "attack"]]
+	if world.player.ultimate != "":
+		out["ult"] = [Vector2(w - 26, 92), 17.0, ["ultimate"]]
 	if world.can_interact():
 		out["use"] = [Vector2(w - 112, 156), 14.0, ["interact"]]
 	return out
@@ -40,11 +42,11 @@ func _button_at(at: Vector2) -> String:
 	var best := ""
 	var nearest := INF
 	var all := layout()
-	for name in all:
-		var d: float = at.distance_to(all[name][0]) - all[name][1]
+	for key_name in all:
+		var d: float = at.distance_to(all[key_name][0]) - all[key_name][1]
 		if d < 7.0 and d < nearest:
 			nearest = d
-			best = name
+			best = key_name
 	return best
 
 
@@ -55,10 +57,10 @@ func _send(action: String, pressed: bool) -> void:
 	Input.parse_input_event(ev)
 
 
-func _hold(name: String, pressed: bool) -> void:
+func _hold(key_name: String, pressed: bool) -> void:
 	var all := layout()
 	# The "use" button may vanish while a finger is still on it.
-	var actions: Array = all[name][2] if all.has(name) else (["interact"] if name == "use" else [])
+	var actions: Array = all[key_name][2] if all.has(key_name) else (["interact"] if key_name == "use" else [])
 	for action in actions:
 		var n: int = counts.get(action, 0) + (1 if pressed else -1)
 		counts[action] = maxi(0, n)
@@ -68,17 +70,17 @@ func _hold(name: String, pressed: bool) -> void:
 			_send(action, false)
 
 
-func _press(finger: int, name: String) -> void:
+func _press(finger: int, key_name: String) -> void:
 	var old: String = fingers.get(finger, "")
-	if old == name:
+	if old == key_name:
 		return
 	if old != "":
 		_hold(old, false)
 		fingers.erase(finger)
-	if name != "":
-		fingers[finger] = name
-		_hold(name, true)
-		if name in ["jump", "attack", "slam"]:
+	if key_name != "":
+		fingers[finger] = key_name
+		_hold(key_name, true)
+		if key_name in ["jump", "attack", "slam", "ult"]:
 			Input.vibrate_handheld(12)
 
 
@@ -88,9 +90,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_press(event.index, _button_at(event.position) if event.pressed else "")
 	elif event is InputEventScreenDrag and fingers.get(event.index, "") in ["left", "right"]:
-		var name := _button_at(event.position)
-		if name in ["left", "right"]:
-			_press(event.index, name)
+		var key_name := _button_at(event.position)
+		if key_name in ["left", "right"]:
+			_press(event.index, key_name)
 
 
 func release_all() -> void:
@@ -109,15 +111,15 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var all := layout()
-	for name in all:
-		var c: Vector2 = all[name][0]
-		var r: float = all[name][1]
-		var held: bool = name in fingers.values()
-		var rim := Color("fee761") if held or name == "use" else Color(1, 1, 1, 0.55)
+	for key_name in all:
+		var c: Vector2 = all[key_name][0]
+		var r: float = all[key_name][1]
+		var held: bool = key_name in fingers.values()
+		var rim := Color("fee761") if held or key_name == "use" else Color(1, 1, 1, 0.55)
 		draw_circle(c, r, Color(0.08, 0.06, 0.16, 0.65 if held else 0.34))
 		draw_arc(c, r, 0, TAU, 28, rim, 1.0)
 		draw_arc(c, r - 2.0, PI * 1.05, PI * 1.6, 10, Color(1, 1, 1, 0.3), 1.0)
-		_icon(name, c.floor(), rim.lerp(Color.WHITE, 0.6))
+		_icon(key_name, c.floor(), rim.lerp(Color.WHITE, 0.6))
 
 
 func _tri(c: Vector2, dir: Vector2, s: float, color: Color) -> void:
@@ -125,8 +127,8 @@ func _tri(c: Vector2, dir: Vector2, s: float, color: Color) -> void:
 	draw_colored_polygon(PackedVector2Array([c + dir * s, c - dir * s * 0.6 + side * s, c - dir * s * 0.6 - side * s]), color)
 
 
-func _icon(name: String, c: Vector2, color: Color) -> void:
-	match name:
+func _icon(key_name: String, c: Vector2, color: Color) -> void:
+	match key_name:
 		"left":
 			_tri(c, Vector2.LEFT, 8, color)
 		"right":
@@ -151,6 +153,14 @@ func _icon(name: String, c: Vector2, color: Color) -> void:
 			draw_rect(Rect2(c + Vector2(-2, -8), Vector2(4, 8)), Color("fee761"))
 			_tri(c + Vector2(0, 2), Vector2.DOWN, 6, Color("fee761"))
 			draw_rect(Rect2(c + Vector2(-8, 8), Vector2(16, 2)), color)
+		"ult":
+			var charge: float = world.player.charge / 100.0
+			draw_arc(c, 14.0, -PI * 0.5, -PI * 0.5 + TAU * charge, 28, Color("ff6fd0"), 3.0)
+			var tone := Color("fee761") if charge >= 1.0 else Color(1, 1, 1, 0.5)
+			var pts := PackedVector2Array()
+			for i in 10:
+				pts.append(c + Vector2.from_angle(-PI * 0.5 + i * PI / 5.0) * (9.0 if i % 2 == 0 else 4.0))
+			draw_colored_polygon(pts, tone)
 		"use":
 			draw_string(font, c + Vector2(-4, 4), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
 		"pause":

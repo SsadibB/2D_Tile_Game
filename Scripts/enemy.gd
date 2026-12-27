@@ -1,3 +1,4 @@
+@tool
 extends Node2D
 ## Every creature and both bosses. Origin is at the feet (flyers: at the centre).
 
@@ -317,14 +318,14 @@ func _draw() -> void:
 	match t:
 		"slime", "slime_p", "mini", "king_slime":
 			var tex: Texture2D = SLIME_GREEN if t == "slime" else SLIME_PURPLE
-			var scale := 3.0 if t == "king_slime" else (0.7 if t == "mini" else 1.0)
+			var size := 3.0 if t == "king_slime" else (0.7 if t == "mini" else 1.0)
 			var squash := 1.0
 			if state == "crouch":
 				squash = 0.7
 			elif state == "jump":
 				squash = 1.2
 			var frame := int(clock * 7.0) % 4
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(scale * (2.0 - squash), scale * squash))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(size * (2.0 - squash), size * squash))
 			draw_texture_rect_region(tex, Rect2(-12, -23, 24, 24), Rect2(frame * 24, 48 if flash > 0.0 else 24, 24, 24))
 			draw_set_transform(Vector2.ZERO)
 			if t == "king_slime":

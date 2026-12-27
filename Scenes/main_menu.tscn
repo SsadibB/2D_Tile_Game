@@ -1,0 +1,75 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://Scripts/menu_scene.gd" id="1_n45e2"]
+[ext_resource type="TileSet" path="res://Resources/level_tiles.tres" id="2_opfnp"]
+[ext_resource type="Texture2D" path="res://Sprites/sprites/knight.png" id="3_cp0ys"]
+[ext_resource type="Texture2D" path="res://Sprites/editor/dawnbrand.png" id="4_yhxw7"]
+[ext_resource type="Script" path="res://Scripts/level/menu_sword.gd" id="5_trj04"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_16hvj"]
+atlas = ExtResource("3_cp0ys")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vr1f0"]
+atlas = ExtResource("3_cp0ys")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t1dhk"]
+atlas = ExtResource("3_cp0ys")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5egv6"]
+atlas = ExtResource("3_cp0ys")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_vtepg"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_16hvj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vr1f0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_t1dhk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5egv6")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="MainMenu" type="Node2D" unique_id=1150431514]
+script = ExtResource("1_n45e2")
+
+[node name="Cliff" type="TileMapLayer" parent="." unique_id=1118178724]
+position = Vector2(-4, 0)
+tile_map_data = PackedByteArray("AAAAAAsAAAAAAAAAAAABAAsAAAAAAAAAAAACAAsAAAAAAAAAAAADAAsAAAAAAAAAAAAEAAsAAAAAAAAAAAAFAAsAAAAAAAAAAAAGAAsAAAAAAAAAAAAHAAsAAAAAAAAAAAAAAAoAAAAAAAUAAAAAAAkAAAAAAAQAAAAAAAgAAAAAAAMAAAABAAoAAAABAAYAAAAGAAoAAAAHAAYAAAA=")
+tile_set = ExtResource("2_opfnp")
+
+[node name="CliffShade" type="TileMapLayer" parent="." unique_id=100358467]
+modulate = Color(0.7, 0.7, 0.75, 1)
+position = Vector2(-4, 0)
+tile_map_data = PackedByteArray("AAAAAAwAAAAAAAEAAAAAAA0AAAAAAAEAAAABAAwAAAAAAAEAAAABAA0AAAAAAAEAAAACAAwAAAAAAAEAAAACAA0AAAAAAAEAAAADAAwAAAAAAAEAAAADAA0AAAAAAAEAAAAEAAwAAAAAAAEAAAAEAA0AAAAAAAEAAAAFAAwAAAAAAAEAAAAFAA0AAAAAAAEAAAAGAAwAAAAAAAEAAAA=")
+tile_set = ExtResource("2_opfnp")
+
+[node name="Hero" type="AnimatedSprite2D" parent="." unique_id=989404002]
+position = Vector2(58, 176)
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_vtepg")
+animation = &"idle"
+autoplay = "idle"
+centered = false
+offset = Vector2(-16, -28)
+
+[node name="Sword" type="Sprite2D" parent="." unique_id=2146130724]
+position = Vector2(73, 157)
+rotation = -1.2707963
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("4_yhxw7")
+centered = false
+offset = Vector2(-3, -3.5)
+script = ExtResource("5_trj04")
