@@ -14,6 +14,14 @@ const Skills := preload("res://Scripts/skills.gd")
 const FancyPanel := preload("res://Scripts/fancy_panel.gd")
 const ClearScreen := preload("res://Scripts/clear_screen.gd")
 const Portraits := preload("res://Scripts/portraits.gd")
+const Letter := preload("res://Scripts/letter.gd")
+const SegmentButton := preload("res://Scripts/segment_button.gd")
+const MapButton := preload("res://Scripts/map_button.gd")
+const MapHud := preload("res://Scripts/map_hud.gd")
+const GameButton := preload("res://Scripts/game_button.gd")
+const ScreenArt := preload("res://Scripts/screen_art.gd")
+const SkillTree := preload("res://Scripts/skill_tree.gd")
+const MenuButtonArt := preload("res://Scripts/menu_button.gd")
 
 ## Forge wares: id, name, description, price per level.
 const WARES := [
@@ -60,6 +68,7 @@ var bought := {"tier": 0, "heart": 0, "energy": 0}
 var shards := {}          # level -> Array of shard ids
 var skills := {}          # skill id -> true
 var ultimate := ""
+var has_letter := false   # the highest achievement, kept even after New Game
 var best := {}            # level -> seconds
 var options := {"music": 0.6, "sfx": 0.8, "touch": "auto"}
 var level_time := 0.0
@@ -115,8 +124,6 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	show_menu()
-	if get_tree().current_scene == self:
-		_studio_intro()
 
 
 ## Phones are wider than 16:9, so the picture grows sideways to fill them.
@@ -236,45 +243,22 @@ func _panel(rect: Rect2) -> Control:
 
 
 func _button(text: String, at: Vector2, width: float, action: Callable, enabled := true) -> Button:
-	var b := Button.new()
+	var b := GameButton.new()
 	b.text = text
-	b.position = at
-	b.size = Vector2(width, 17)
-	b.disabled = not enabled
+	# The small font goes on first: the size is never smaller than the words need.
 	b.add_theme_font_override("font", font)
 	b.add_theme_font_size_override("font_size", 8)
-	var styles := {
-		"normal": Art.frame(Color(0.2, 0.16, 0.38, 0.94), Color("8a5a9c"), Color("d09ac8")),
-		"hover": Art.frame(Color("c2602e"), Color("feae34"), Color("fff6b0")),
-		"pressed": Art.frame(Color("8a3a2c"), Color("feae34"), Color("fee761")),
-		"disabled": Art.frame(Color("22202f"), Color("3a3a4a"), Color("4a4a5a")),
-	}
-	for s in styles:
-		styles[s].set_content_margin_all(3)
-		b.add_theme_stylebox_override(s, styles[s])
-	var focus := Art.frame(Color(0, 0, 0, 0), Color("fee761"), Color.WHITE)
-	focus.draw_center = false
-	b.add_theme_stylebox_override("focus", focus)
-	b.add_theme_color_override("font_color", Color("ead4aa"))
-	b.add_theme_color_override("font_focus_color", Color.WHITE)
-	b.add_theme_color_override("font_hover_color", Color.WHITE)
-	b.add_theme_color_override("font_disabled_color", Color("6a6a7a"))
+	b.position = at
+	b.disabled = not enabled
 	b.pressed.connect(func():
 		audio.play("tap")
 		action.call())
 	b.mouse_entered.connect(func():
 		if not b.disabled:
 			b.grab_focus())
-	# Gems mark the chosen button.
-	b.draw.connect(func():
-		if not b.has_focus() or b.text == "":
-			return
-		for x in [0.0, b.size.x]:
-			var c := Vector2(x, floorf(b.size.y * 0.5))
-			for layer in [[5.0, Color("181425")], [4.0, Color("fee761")], [2.0, Color("e43b44")]]:
-				var d: float = layer[0]
-				b.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -d), c + Vector2(d, 0), c + Vector2(0, d), c + Vector2(-d, 0)]), layer[1]))
 	overlay.add_child(b)
+	# Sized once it is in the scene: before that the default padding makes it taller.
+	b.size = Vector2(width, 19 if text == "Back" else 17)
 	return b
 
 
@@ -310,30 +294,17 @@ func _drop_picture() -> void:
 
 
 ## "Nakama Studio presents", fading into the menu. A tap or key skips it.
-func _studio_intro() -> void:
-	var card := ColorRect.new()
-	card.color = Color("100c24")
-	card.position = Vector2(-overlay.position.x, 0)
-	card.size = Vector2(get_viewport().get_visible_rect().size.x, 216)
-	var holder := Control.new()
-	holder.size = card.size
-	card.add_child(holder)
-	ui.add_child(card)
-	card.position = Vector2.ZERO
-	var w := card.size.x
-	_label("NAKAMA STUDIO", Vector2(0, 88), w, Color("fee761"), true, 16, bold, holder)
-	_label("presents", Vector2(0, 116), w, Color("c0cbdc"), true, 8, null, holder)
-	_label("A game by Md. Samirul Islam", Vector2(0, 140), w, Color.WHITE, true, 8, null, holder)
-	holder.modulate.a = 0.0
-	var tween := create_tween()
-	tween.tween_property(holder, "modulate:a", 1.0, 0.5)
-	tween.tween_interval(1.4)
-	tween.tween_property(card, "modulate:a", 0.0, 0.5)
-	tween.tween_callback(card.queue_free)
-	card.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.pressed:
-			tween.kill()
-			card.queue_free())
+## The last reward of the game.
+func show_letter() -> void:
+	mode = "letter"
+	_menu_picture()
+	menu_scene.show_logo = false
+	_clear()
+	var letter := Letter.new()
+	letter.closed.connect(show_menu, CONNECT_DEFERRED)
+	letter.page_turned.connect(audio.play.bind("tap"))
+	overlay.add_child(letter)
+	audio.play("solve")
 
 
 func show_menu() -> void:
@@ -341,7 +312,7 @@ func show_menu() -> void:
 	_menu_picture()
 	menu_scene.show_logo = true
 	_clear()
-	_label("~ the sword that remembers the sun ~", Vector2(0, 60), 384, Color("fff4c0"))
+	_label("~ the sword that remembers the sun ~", Vector2(0, 57), 384, Color("fff4c0"))
 	_label("A NAKAMA STUDIO GAME", Vector2(68, 189), 200, Color("fee761"))
 	_label("by Md. Samirul Islam", Vector2(68, 202), 200, Color("fff4c0"))
 	var rows: Array = []
@@ -351,26 +322,49 @@ func show_menu() -> void:
 		["How to Play", show_help], ["Options", show_options]])
 	if not OS.has_feature("mobile"):
 		rows.append(["Quit", func(): get_tree().quit()])
-	var y := 70.0 + (8 - rows.size()) * 8.0
+	var looks := {"Continue": ["play", "c2602e"], "New Game": ["new", "c2602e"], "World Map": ["map", "2f8f6a"],
+		"Skills": ["tree", "a0468c"], "Sun Forge": ["forge", "b06a2c"], "How to Play": ["book", "3a6ab0"],
+		"Options": ["gear", "5a6988"], "Quit": ["door", "8a3a4a"]}
+	var y := 68.0 + (8 - rows.size()) * 9.0
 	var first: Button = null
 	for i in rows.size():
-		var b := _button(rows[i][0], Vector2(262, y + i * 18), 108, rows[i][1])
-		# The buttons slide in one after another.
-		b.position.x = 400
-		create_tween().tween_property(b, "position:x", 262.0, 0.35).set_delay(i * 0.05).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		var look: Array = looks[rows[i][0]]
+		var at := Vector2(250, y) if i == 0 else Vector2(256, y + 5 + i * 18)
+		var b := _menu_button(rows[i][0], look[0], Color(look[1]), at, Vector2(126, 18) if i == 0 else Vector2(116, 13), rows[i][1])
+		b.main = i == 0
+		# The banners slide in one after another.
+		b.position.x = 420
+		create_tween().tween_property(b, "position:x", at.x, 0.4).set_delay(i * 0.06).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if not first:
 			first = b
 	first.grab_focus()
+	if has_letter:
+		_menu_button("My Letter", "heart", Color("b0405c"), Vector2(20, 80), Vector2(104, 17), show_letter)
+
+
+func _menu_button(label: String, icon_key: String, accent: Color, at: Vector2, box: Vector2, action: Callable) -> MenuButtonArt:
+	var b := MenuButtonArt.new()
+	b.label = label
+	b.icon_key = icon_key
+	b.accent = accent
+	b.position = at
+	b.size = box
+	b.pressed.connect(func():
+		audio.play("tap")
+		action.call())
+	b.mouse_entered.connect(b.grab_focus)
+	overlay.add_child(b)
+	return b
 
 
 func new_game() -> void:
 	if unlocked > 0 and mode != "confirm":
 		mode = "confirm"
 		_clear(0.65)
-		_panel(Rect2(72, 60, 240, 100))
+		_panel(Rect2(72, 56, 240, 116))
 		_label("Start over?\nYour saved progress will be erased.", Vector2(80, 72), 224, Color("fee761"))
-		_button("Keep my save", Vector2(132, 108), 120, show_menu).grab_focus()
-		_button("Erase and start", Vector2(132, 130), 120, new_game)
+		_button("Keep my save", Vector2(132, 105), 120, show_menu).grab_focus()
+		_button("Erase and start", Vector2(132, 134), 120, new_game)
 		return
 	unlocked = 0
 	standing = -1
@@ -392,6 +386,7 @@ func show_realms(page := -1, travel_to := -1) -> void:
 	_clear()
 	var map := MapView.new()
 	map.unlocked = unlocked
+	map.shards = shards
 	var per := MapView.SPOTS.size()
 	var pages := ceili(Levels.count() / float(per))
 	var newest := mini(unlocked, Levels.count() - 1)
@@ -411,14 +406,18 @@ func show_realms(page := -1, travel_to := -1) -> void:
 		map.walker = mini(standing, last) - first
 	map.goal = map.walker
 	overlay.add_child(map)
-	_panel(Rect2(92, 4, 200, 26))
-	_label("WORLD MAP", Vector2(92, 9), 200, Color("fee761"), true, 16, bold)
-	var caption := _label("", Vector2(0, 33), 384, Color.WHITE)
+	var head := MapHud.new()
+	head.page = page
+	head.pages = pages
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(head)
 	var describe := func(i: int):
 		map.selected = i
-		var time: String = "   Best %d:%02d" % [best[i] / 60, best[i] % 60] if best.has(i) else ""
-		var note: String = "Shards %d/3%s" % [shards.get(i, []).size(), time] if i <= unlocked else "LOCKED"
-		caption.text = "%d. %s   %s" % [i + 1, Levels.build(i).title, note]
+		head.number = i + 1
+		head.title = Levels.build(i).title
+		head.locked = i > unlocked
+		head.shards = shards.get(i, []).size()
+		head.best = "%d:%02d" % [best[i] / 60, best[i] % 60] if best.has(i) else ""
 	var buttons: Array = []
 	for i in range(first, mini(first + per, Levels.count())):
 		var spot: Vector2 = MapView.SPOTS[i - first]
@@ -431,11 +430,23 @@ func show_realms(page := -1, travel_to := -1) -> void:
 	if travel_to >= 0:
 		_travel(map, travel_to, buttons)
 		return
-	_button("Back", Vector2(6, 6), 60, show_menu)
-	_button("<", Vector2(320, 6), 26, show_realms.bind(page - 1), page > 0)
-	_button(">", Vector2(350, 6), 26, show_realms.bind(page + 1), page < pages - 1)
+	_button("Back", Vector2(8, 7), 62, show_menu)
+	_map_button("left", Rect2(301, 5, 22, 23), show_realms.bind(page - 1), page > 0)
+	_map_button("right", Rect2(359, 5, 22, 23), show_realms.bind(page + 1), page < pages - 1)
 	describe.call(map.selected)
 	buttons[map.selected - first].grab_focus()
+
+
+func _map_button(kind: String, r: Rect2, action: Callable, enabled := true) -> void:
+	var b := MapButton.new()
+	b.kind = kind
+	b.position = r.position
+	b.size = r.size
+	b.disabled = not enabled
+	b.pressed.connect(func():
+		audio.play("tap")
+		action.call())
+	overlay.add_child(b)
 
 
 ## A realm was clicked: hurry there if it is open, or stop short and say why.
@@ -520,35 +531,37 @@ func _travel(map: MapView, to: int, buttons: Array) -> void:
 		map.walk_to(to - first))
 
 
-func show_forge(back: Callable) -> void:
-	_clear(0.55)
-	_panel(Rect2(30, 14, 324, 188))
-	_label("THE SUN FORGE", Vector2(30, 24), 324, Color("fee761"), true, 16, bold)
-	_label("Your coins: %d" % coins, Vector2(30, 44), 324, Color("feae34"))
-	var sword := TextureRect.new()
-	sword.texture = Art.sword(bought.tier)
-	sword.position = Vector2(52, 24)
-	sword.scale = Vector2(2, 2)
-	overlay.add_child(sword)
+func show_forge(back: Callable, chosen := "") -> void:
+	_clear(0.7)
+	_panel(Rect2(6, 4, 372, 208))
+	var art := ScreenArt.new()
+	art.coins = coins
+	art.tier = bought.tier
+	art.levels = WARES.map(func(w): return bought[w[0]])
+	art.maxes = WARES.map(func(w): return w[3].size())
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(art)
+	_label("THE SUN FORGE", Vector2(6, 12), 372, Color("fee761"), true, 16, bold)
 	var first: Button = null
-	var y := 60.0
-	for w in WARES:
+	for i in WARES.size():
+		var w: Array = WARES[i]
 		var id: String = w[0]
 		var have: int = bought[id]
 		var prices: Array = w[3]
 		var maxed := have >= prices.size()
-		_label("%s  %d/%d" % [w[1], have, prices.size()], Vector2(44, y), 210, Color.WHITE, false)
-		_label(w[2], Vector2(44, y + 13), 210, Color("8b9bb4"), false)
-		var b := _button("MAX" if maxed else "%d coins" % prices[have], Vector2(256, y + 2), 84, func():
+		var x := 16.0 + i * 120.0
+		_label(w[1], Vector2(x, 91), 112, Color("fee761"))
+		_label(w[2], Vector2(x + 4, 108), 104, Color("c0cbdc"))
+		var can: bool = not maxed and coins >= (0 if maxed else prices[have])
+		var b := _button("MASTERED" if maxed else "Forge  %d" % prices[have], Vector2(x + 8, 158), 96, func():
 			coins -= prices[have]
 			bought[id] += 1
 			_save()
 			audio.play("power_up")
-			show_forge(back), not maxed and coins >= (0 if maxed else prices[have]))
-		if not b.disabled and not first:
+			show_forge(back, id), can)
+		if can and (first == null or id == chosen):
 			first = b
-		y += 36
-	var done := _button("Back", Vector2(148, 176), 88, back)
+	var done := _button("Back", Vector2(148, 188), 88, back)
 	(first if first else done).grab_focus()
 
 
@@ -563,35 +576,41 @@ func skill_points() -> int:
 func show_skills(back: Callable, chosen := "upper") -> void:
 	_clear(0.7)
 	_panel(Rect2(6, 4, 372, 208))
-	_label("SKILLS OF THE DAWN", Vector2(6, 11), 372, Color("fee761"), true, 16, bold)
-	_label("Skill points: %d" % skill_points(), Vector2(6, 31), 372, Color("2ce8f5"))
-	var focus: Button = null
-	for column in Skills.BRANCHES.size():
-		var branch: Array = Skills.BRANCHES[column]
-		var x := 16.0 + column * 120.0
-		_label(branch[0], Vector2(x, 44), 112, Color(branch[1]))
-		for row in branch[2].size():
-			var id: String = branch[2][row][0]
-			var mark := str(branch[2][row][2])
-			if skills.has(id):
-				mark = "ON" if ultimate == id else ("USE" if id in Skills.ULTIMATES else "OK")
-			var short: String = "Grace" if id == "grace" else branch[2][row][1]
-			var b := _button("%s  %s" % [short, mark], Vector2(x, 55 + row * 21), 112, show_skills.bind(back, id))
-			if skills.has(id):
-				b.add_theme_color_override("font_color", Color(branch[1]))
-			if id == chosen:
-				focus = b
+	_label("SKILL TREE", Vector2(6, 11), 372, Color("fee761"), true, 16, bold)
+	_label("Points %d" % skill_points(), Vector2(262, 14), 108, Color("2ce8f5"))
+	var tree := SkillTree.new()
+	tree.owned = skills
+	tree.equipped = ultimate
+	tree.points = skill_points()
+	tree.chosen = chosen
+	tree.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(tree)
+	var nodes := {}
+	for id in Skills.PLACES:
+		var node := _button("", Skills.PLACES[id] - Vector2(13, 13), 26, func(): pass)
+		node.size = Vector2(26, 26)
+		for style in ["normal", "hover", "pressed", "disabled", "focus"]:
+			node.add_theme_stylebox_override(style, StyleBoxEmpty.new())
+		nodes[id] = node
 	var info := Skills.info(chosen)
-	_label("%s: %s" % [info[1], info[3]], Vector2(18, 154), 348, Color.WHITE)
+	var title := _label("", Vector2(16, 155), 352, Color("fee761"))
+	var about := _label("", Vector2(16, 168), 352, Color.WHITE)
 	var owned := skills.has(chosen)
+	var open := Skills.unlocked(chosen, skills)
 	var text := "Learn (%d points)" % info[2]
-	var can: bool = skill_points() >= info[2]
+	var can: bool = open and skill_points() >= info[2]
 	if owned:
 		text = "Learned"
 		can = chosen in Skills.ULTIMATES and ultimate != chosen
 		if chosen in Skills.ULTIMATES:
 			text = "Equipped" if ultimate == chosen else "Equip"
-	var act := _button(text, Vector2(92, 188), 112, func():
+	elif not open:
+		text = "Locked"
+	title.text = info[1]
+	about.text = info[3]
+	if not owned and not open:
+		about.text = "Learn %s first." % " or ".join(PackedStringArray(Skills.REQUIRES[chosen].map(func(o): return Skills.info(o)[1])))
+	var act := _button(text, Vector2(92, 190), 112, func():
 		if not skills.has(chosen):
 			skills[chosen] = true
 			audio.play("power_up")
@@ -599,8 +618,15 @@ func show_skills(back: Callable, chosen := "upper") -> void:
 			ultimate = chosen
 		_save()
 		show_skills(back, chosen), can)
-	var done := _button("Back", Vector2(212, 188), 80, back)
-	(act if can else (focus if focus else done)).grab_focus()
+	_button("Back", Vector2(212, 190), 80, back)
+	# Moving onto a node shows it; a click or tap then offers to learn it.
+	nodes[chosen].grab_focus()
+	for id in nodes:
+		if id != chosen:
+			nodes[id].focus_entered.connect(show_skills.bind(back, id), CONNECT_DEFERRED)
+	nodes[chosen].pressed.connect(func():
+		if not act.disabled:
+			act.grab_focus())
 
 
 func show_help() -> void:
@@ -621,32 +647,72 @@ func show_help() -> void:
 	_button("Back", Vector2(148, 180), 88, show_menu).grab_focus()
 
 
-func show_options() -> void:
-	_clear(0.55)
-	_panel(Rect2(72, 28, 240, 164))
-	_label("OPTIONS", Vector2(72, 38), 240, Color("fee761"), true, 16, bold)
-	var y := 60.0
-	var first: Button = null
-	for key in ["music", "sfx"]:
-		var caption: String = "Music" if key == "music" else "Sounds"
-		var b := _button("%s: %d%%" % [caption, roundi(options[key] * 100)], Vector2(112, y), 160, func():
-			options[key] = 0.0 if options[key] > 0.95 else snappedf(options[key] + 0.2, 0.2)
-			audio.music_volume = options.music
-			audio.sfx_volume = options.sfx
-			audio.apply_volume()
+func show_options(chosen := "music+") -> void:
+	_clear(0.7)
+	_panel(Rect2(40, 4, 304, 208))
+	var art := ScreenArt.new()
+	art.kind = "options"
+	art.music = options.music
+	art.sound = options.sfx
+	art.phone = OS.has_feature("mobile")
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(art)
+	_label("OPTIONS", Vector2(40, 13), 304, Color("fee761"), true, 16, bold)
+	var made := {}
+	var names := ["Music", "Sounds", "Touch", "Screen"]
+	if OS.has_feature("mobile"):
+		names.pop_back()
+	for i in names.size():
+		_label(names[i], Vector2(86, 50 + i * 33), 80, Color.WHITE, false)
+	for i in 2:
+		var key: String = ["music", "sfx"][i]
+		var y := 45.0 + i * 33.0
+		for step in [-1, 1]:
+			var id: String = key + ("+" if step > 0 else "-")
+			made[id] = _button("+" if step > 0 else "-", Vector2(178 if step < 0 else 290, y), 18, func():
+				options[key] = clampf(snappedf(options[key] + step * 0.2, 0.2), 0.0, 1.0)
+				audio.music_volume = options.music
+				audio.sfx_volume = options.sfx
+				audio.apply_volume()
+				_save()
+				show_options(id))
+	var modes := ["auto", "on", "off"]
+	for i in modes.size():
+		var value: String = modes[i]
+		made[value] = _segment(value.to_upper(), Color("3e9a3a"), Rect2(178 + i * 44, 111, 44 if i < 2 else 42, 18), options.touch == value, func():
+			options.touch = value
+			_apply_touch()
 			_save()
-			show_options())
-		if not first:
-			first = b
-		y += 21
-	_button("Touch controls: %s" % options.touch.to_upper(), Vector2(112, y), 160, func():
-		options.touch = {"auto": "on", "on": "off", "off": "auto"}[options.touch]
-		_apply_touch()
-		_save()
-		show_options())
-	_button("Toggle fullscreen", Vector2(112, y + 21), 160, _toggle_fullscreen)
-	_button("Back", Vector2(148, 164), 88, show_menu)
-	first.grab_focus()
+			show_options(value))
+	# Phones are always full screen, so the switch is only for computers.
+	if not OS.has_feature("mobile"):
+		var full := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+		for i in 2:
+			var id: String = ["window", "full"][i]
+			var wanted := i == 1
+			made[id] = _segment(["WINDOW", "FULL"][i], Color("c2761e"), Rect2(178 + i * 65, 144, 65, 18), full == wanted, func():
+				if full != wanted:
+					_toggle_fullscreen()
+				# The window takes a moment to change.
+				await get_tree().create_timer(0.15).timeout
+				if mode == "menu":
+					show_options(id))
+	_button("Back", Vector2(148, 184), 88, show_menu)
+	made.get(chosen, made["music+"]).grab_focus()
+
+
+func _segment(label: String, accent: Color, r: Rect2, chosen: bool, action: Callable) -> Button:
+	var b := SegmentButton.new()
+	b.label = label
+	b.accent = accent
+	b.chosen = chosen
+	b.position = r.position
+	b.size = r.size
+	b.pressed.connect(func():
+		audio.play("tap")
+		action.call())
+	overlay.add_child(b)
+	return b
 
 
 func _toggle_fullscreen() -> void:
@@ -755,6 +821,9 @@ func start_level(i: int) -> void:
 	world.completed.connect(_on_completed, CONNECT_DEFERRED)
 	world.died.connect(_on_died, CONNECT_DEFERRED)
 	world.power_gained.connect(_on_power)
+	world.letter_found.connect(func():
+		has_letter = true
+		_save())
 	backdrop.theme = data.theme
 	hud.world = world
 	touch.world = world
@@ -794,27 +863,27 @@ func show_pause() -> void:
 	mode = "pause"
 	_freeze(true)
 	_clear(0.6)
-	_panel(Rect2(112, 30, 160, 160))
-	_label("PAUSED", Vector2(112, 42), 160, Color("fee761"), true, 16, bold)
-	_button("Resume", Vector2(132, 68), 120, _resume).grab_focus()
-	_button("Restart realm", Vector2(132, 90), 120, func(): start_level(level))
+	_panel(Rect2(112, 20, 160, 180))
+	_label("PAUSED", Vector2(112, 32), 160, Color("fee761"), true, 16, bold)
+	_button("Resume", Vector2(132, 58), 120, _resume).grab_focus()
+	_button("Restart realm", Vector2(132, 85), 120, func(): start_level(level))
 	_button("Skills", Vector2(132, 112), 120, func(): show_skills(show_pause))
-	_button("Forge", Vector2(132, 134), 120, func(): show_forge(show_pause))
-	_button("Main menu", Vector2(132, 156), 120, show_menu)
+	_button("Forge", Vector2(132, 139), 120, func(): show_forge(show_pause))
+	_button("Main menu", Vector2(132, 166), 120, show_menu)
 
 
 func _on_died() -> void:
 	mode = "dead"
 	_freeze(true)
 	_clear(0.7)
-	_panel(Rect2(68, 44, 248, 116))
+	_panel(Rect2(68, 40, 248, 130))
 	_label("THE DARK TAKES YOU", Vector2(0, 56), 384, Color("e43b44"), true, 16, bold)
 	_label("Dawnbrand is not done with you yet.", Vector2(0, 84), 384, Color("c0cbdc"))
-	_button("Rise again", Vector2(132, 110), 120, func():
+	_button("Rise again", Vector2(132, 108), 120, func():
 		_freeze(false)
 		world.revive()
 		_resume()).grab_focus()
-	_button("Main menu", Vector2(132, 130), 120, show_menu)
+	_button("Main menu", Vector2(132, 136), 120, show_menu)
 
 
 func _on_completed() -> void:
@@ -855,10 +924,10 @@ func _show_clear(earned: int, got: int, seconds: int, points: int) -> void:
 			show_realms(-1, level + 1)
 		else:
 			_ending()
-	_button("Onward  >", Vector2(132, 172), 120, on).grab_focus()
+	_button("Onward  >", Vector2(132, 168), 120, on).grab_focus()
 	var again := func(): _show_clear(earned, got, seconds, points)
-	_button("Skills", Vector2(72, 194), 116, func(): show_skills(again))
-	_button("Sun Forge", Vector2(196, 194), 116, func(): show_forge(again))
+	_button("Skills", Vector2(68, 195), 116, func(): show_skills(again))
+	_button("Sun Forge", Vector2(200, 195), 116, func(): show_forge(again))
 
 
 func _ending() -> void:
@@ -866,7 +935,7 @@ func _ending() -> void:
 	for key in shards:
 		total += shards[key].size()
 	var tail: Array = Levels.ENDING_TRUE if total >= Levels.count() * 3 else Levels.ENDING_PLAIN
-	play_lines(Levels.ENDING + tail, show_menu)
+	play_lines(Levels.ENDING + tail, show_letter if has_letter else show_menu)
 
 
 # ---------------------------------------------------------------- loop
@@ -911,6 +980,8 @@ func _notification(what: int) -> void:
 				after_lines.call()
 			"menu":
 				get_tree().quit()
+			"letter":
+				show_menu()
 			"map":
 				show_menu()
 	elif what == NOTIFICATION_APPLICATION_PAUSED and mode == "play":
@@ -952,10 +1023,11 @@ func _load() -> void:
 	options.merge(cfg.get_value("save", "options", {}), true)
 	skills = cfg.get_value("save", "skills", {})
 	ultimate = cfg.get_value("save", "ultimate", "")
+	has_letter = cfg.get_value("save", "letter", false)
 
 
 func _save() -> void:
 	var cfg := ConfigFile.new()
-	for pair in [["unlocked", unlocked], ["coins", coins], ["bought", bought], ["shards", shards], ["best", best], ["options", options], ["skills", skills], ["ultimate", ultimate]]:
+	for pair in [["unlocked", unlocked], ["coins", coins], ["bought", bought], ["shards", shards], ["best", best], ["options", options], ["skills", skills], ["ultimate", ultimate], ["letter", has_letter]]:
 		cfg.set_value("save", pair[0], pair[1])
 	cfg.save(save_path)

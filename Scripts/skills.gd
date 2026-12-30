@@ -1,5 +1,6 @@
 extends RefCounted
 ## The skill tree: three branches of four. Change names, costs and text here.
+## Each branch is one root skill, two that grow from it, and a crown.
 ## [id, name, cost in skill points, what it does]
 
 const BRANCHES := [
@@ -23,6 +24,26 @@ const BRANCHES := [
 	]],
 ]
 const ULTIMATES := ["nova", "rain", "still", "grace"]
+
+## A skill opens once any one of these is learned.
+const REQUIRES := {
+	"wave": ["upper"], "whirl": ["upper"], "edge": ["wave", "whirl"],
+	"swift": ["glide"], "triple": ["glide"], "airdash": ["swift", "triple"],
+	"rain": ["nova"], "still": ["nova"], "grace": ["rain", "still"],
+}
+
+## Where each node sits on the skills screen.
+const ROOT := Vector2(192, 46)
+const PLACES := {
+	"upper": Vector2(70, 72), "wave": Vector2(40, 106), "whirl": Vector2(100, 106), "edge": Vector2(70, 138),
+	"glide": Vector2(192, 72), "swift": Vector2(162, 106), "triple": Vector2(222, 106), "airdash": Vector2(192, 138),
+	"nova": Vector2(314, 72), "rain": Vector2(284, 106), "still": Vector2(344, 106), "grace": Vector2(314, 138),
+}
+
+
+static func unlocked(id: String, owned: Dictionary) -> bool:
+	var needs: Array = REQUIRES.get(id, [])
+	return needs.is_empty() or needs.any(func(other): return owned.has(other))
 
 
 static func info(id: String) -> Array:

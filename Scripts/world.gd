@@ -7,6 +7,7 @@ signal completed
 signal died
 signal sound(sound_name: String)
 signal power_gained(power: String)
+signal letter_found
 
 const Art := preload("res://Scripts/art.gd")
 const Levels := preload("res://Scripts/levels.gd")
@@ -807,8 +808,12 @@ func _update_props(p: Vector2) -> void:
 					sound.emit("power_up")
 					fx.burst(q.position + Vector2(0, -40), Color("fee761"), 30, 110.0)
 					toast.emit("Checkpoint saved - hearts restored")
-			"exit":
+			"exit", "letter":
 				if near:
+					if q.t == "letter":
+						sound.emit("solve")
+						fx.burst(q.position + Vector2(0, -16), Color("ff9bd8"), 60, 130.0)
+						letter_found.emit()
 					running = false
 					player.frozen = true
 					completed.emit()

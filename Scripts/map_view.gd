@@ -4,6 +4,7 @@ extends Node2D
 
 const Art := preload("res://Scripts/art.gd")
 const KNIGHT := preload("res://Sprites/sprites/knight.png")
+const Badge := preload("res://Scripts/badge.gd")
 
 ## Out along the top row, back along the bottom one.
 const SPOTS := [Vector2(46, 108), Vector2(119, 100), Vector2(192, 108), Vector2(265, 100), Vector2(338, 108),
@@ -21,6 +22,7 @@ const LOOK := {
 var themes: Array = []
 var page := 0
 var unlocked := 0
+var shards: Dictionary = {}
 var selected := 0
 var clock := 0.0
 
@@ -99,6 +101,9 @@ func _draw() -> void:
 
 	for i in _shown():
 		_island(i)
+	# Numbers go on after every island, so no tree can cover one.
+	for i in _shown():
+		_badge(i)
 	_walker()
 
 
@@ -115,6 +120,25 @@ func _walker() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if walking() and int(clock * 12.0) % 2 == 0:
 		draw_rect(Rect2((at + Vector2(-facing * 8, -2)).floor(), Vector2(2, 2)), Color(1, 1, 1, 0.6))
+
+
+## The numbered shield under each island: purple and gold when cleared, red and
+## pulsing for the one to play next, grey while locked. Gems show the shards.
+func _badge(i: int) -> void:
+	var level := page * SPOTS.size() + i
+	var at: Vector2 = (SPOTS[i] + Vector2(0, 27 + sin(clock * 1.2 + i * 1.7) * 2.0)).floor()
+	var look := "next" if level == unlocked else ("done" if level < unlocked else "locked")
+	if look == "next":
+		var wave := fposmod(clock * 8.0, 7.0)
+		draw_arc(at, 11.0 + wave, 0, TAU, 24, Color(1.0, 0.95, 0.6, 1.0 - wave / 7.0), 1.0)
+	Badge.draw(self, at, level + 1, look, level == selected)
+	if look == "done":
+		var got: int = shards.get(level, []).size()
+		for k in 3:
+			var p := at + Vector2((k - 1) * 7, -11 if k == 1 else -10)
+			for layer in [[3.5, Color("181425")], [2.5, Color("2ce8f5") if k < got else Color("4a4468")]]:
+				var d: float = layer[0]
+				draw_colored_polygon(PackedVector2Array([p + Vector2(0, -d), p + Vector2(d, 0), p + Vector2(0, d), p + Vector2(-d, 0)]), layer[1])
 
 
 ## Islands on the current page.

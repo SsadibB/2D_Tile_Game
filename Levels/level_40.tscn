@@ -296,5 +296,5 @@ lines = PackedStringArray()
 z_index = 1
 position = Vector2(2376, 176)
 script = ExtResource("4_55fqf")
-kind = "exit"
+kind = "letter"
 lines = PackedStringArray()

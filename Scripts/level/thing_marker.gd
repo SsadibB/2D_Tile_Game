@@ -10,7 +10,7 @@ const Crate := preload("res://Scripts/crate.gd")
 const ENEMIES := ["slime", "slime_p", "bat", "spitter", "husk", "wraith", "king_slime", "umbral"]
 
 @export_enum("coin", "fruit", "shard", "key", "chest", "door", "crate", "sign", "npc", "shrine", "trigger",
-		"checkpoint", "exit", "plate", "lever", "crystal", "rune", "dial", "torch", "bell", "pad", "orb",
+		"checkpoint", "exit", "letter", "plate", "lever", "crystal", "rune", "dial", "torch", "bell", "pad", "orb",
 		"slime", "slime_p", "bat", "spitter", "husk", "wraith", "king_slime", "umbral") var kind := "coin":
 	set(value):
 		kind = value

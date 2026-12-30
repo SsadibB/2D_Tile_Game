@@ -98,6 +98,20 @@ func _draw() -> void:
 					draw_arc(Vector2(0, -26 + bob), 8, clock * 3.0, clock * 3.0 + 4.0, 10, Color("2ce8f5"), 1.0)
 		"checkpoint":
 			_checkpoint()
+		"letter":
+			# A sealed envelope floating in its own light.
+			var lift := -18.0 + floorf(sin(clock * 2.5) * 3.0)
+			for beam in [[13.0, 0.10], [7.0, 0.16]]:
+				draw_rect(Rect2(-beam[0], -96, beam[0] * 2.0, 96), Color(1.0, 0.6, 0.75, beam[1]))
+			_glow(Vector2(0, lift), 30, Color(1.0, 0.55, 0.7, 0.6))
+			draw_rect(Rect2(-12, lift - 8, 24, 17), Color("181425"))
+			draw_rect(Rect2(-11, lift - 7, 22, 15), Color("f4dfc0"))
+			draw_polyline(PackedVector2Array([Vector2(-11, lift - 7), Vector2(0, lift + 2), Vector2(11, lift - 7)]), Color("8a5a40"), 1.0)
+			draw_circle(Vector2(0, lift + 2), 4.0, Color("c2283c"))
+			draw_rect(Rect2(-1, lift + 1, 2, 2), Color("ff9bd8"))
+			for i in 4:
+				var at := Vector2(cos(clock * 2.0 + i * PI * 0.5) * 18.0, lift + sin(clock * 2.0 + i * PI * 0.5) * 11.0).floor()
+				draw_rect(Rect2(at, Vector2(2, 2)), Color("ffd0dc"))
 		"exit":
 			_glow(Vector2(0, -16), 26 + sin(clock * 2.0) * 3.0, Color(1.0, 0.85, 0.4, 0.55))
 			draw_rect(Rect2(-11, -30, 22, 30), Color("181425"))

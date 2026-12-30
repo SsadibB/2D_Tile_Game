@@ -1,10 +1,10 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://7kqeuyga101l"]
 
-[ext_resource type="Script" path="res://Scripts/menu_scene.gd" id="1_n45e2"]
-[ext_resource type="TileSet" path="res://Resources/level_tiles.tres" id="2_opfnp"]
-[ext_resource type="Texture2D" path="res://Sprites/sprites/knight.png" id="3_cp0ys"]
-[ext_resource type="Texture2D" path="res://Sprites/editor/dawnbrand.png" id="4_yhxw7"]
-[ext_resource type="Script" path="res://Scripts/level/menu_sword.gd" id="5_trj04"]
+[ext_resource type="Script" uid="uid://dy0dbxgjqhps8" path="res://Scripts/menu_scene.gd" id="1_n45e2"]
+[ext_resource type="TileSet" uid="uid://bvc1bxnwexyfs" path="res://Resources/level_tiles.tres" id="2_opfnp"]
+[ext_resource type="Texture2D" uid="uid://c78ji7pbvog2" path="res://Sprites/sprites/knight.png" id="3_cp0ys"]
+[ext_resource type="Texture2D" uid="uid://5yg47x7i750b" path="res://Sprites/editor/dawnbrand.png" id="4_yhxw7"]
+[ext_resource type="Script" uid="uid://d3yykjhomqk4l" path="res://Scripts/level/menu_sword.gd" id="5_trj04"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_16hvj"]
 atlas = ExtResource("3_cp0ys")
